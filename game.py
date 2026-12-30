@@ -18,16 +18,21 @@ def get_player_info():
 
     return player_name, player_age, town_name
 
-def introduce_player(name, age, town):
-    print(f"{name}, age {age}, has come to {town} to solve a crime.")
-    time.sleep(0.2)
+def create_introduction(name, age, town):
+    dialogue = []
+
+    dialogue.append(f"{name}, age {age}, has come to {town} to solve a crime.")
+
     if age > 18:
-        print("You are old enough to take on this case.")
+        dialogue.append("You are old enough to take on this case.")
     elif age < 18:
-        print("You are not old enough to take on this case, but you decided to do so anyways.")
+        dialogue.append("You are not old enough to take on this case, but you decided to do so anyways.")
     else:
-        print("You are just old enough to take on this case.")
-    pause()
+        dialogue.append("You are just old enough to take on this case.")
+
+    dialogue.append("A person has gone missing in this town. You are determined to find out what happened.")
+
+    return dialogue
 
 locations = {
         "Police Station": {
@@ -191,15 +196,3 @@ def inspect_object(location_name, object_name):
     else:
         print("It does not seem to be important.")
         pause()
-    
-
-def main():
-    player_name, player_age, town_name = get_player_info()
-    time.sleep(0.2)
-    introduce_player(player_name, player_age, town_name)
-    time.sleep(0.2)
-    explore_town(town_name)
-    time.sleep(0.2)
-
-
-main()

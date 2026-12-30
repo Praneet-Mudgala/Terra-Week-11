@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who Did It?</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="game-container">
+        <section id="title-screen">
+            <h1>WHO DID IT?</h1>
+            <p id="dialogue">A text adventure mystery game...</p>
+            <button id="begin-button">Begin Investigation</button>
+        </section>
+
+        <section id="character-screen" class="hidden">
+            <h2>Detective Information</h2>
+
+            <form id="player-form">
+                <label for="name">Detective's Name</label>
+                <input type="text" id="name" required>
+
+                <label for="age">Detective's Age</label>
+                <input type="number" id="age" min="1" max="100" required>
+
+                <label for="town">Town's Name</label>
+                <input type="text" id="town" required>
+
+                <button type="submit">Continue</button>
+            </form>
+        </section>
+
+        <section id="dialogue-screen" class="hidden">
+            <div class="dialogue-box">
+                <p id="dialogue-text"></p>
+                <button id="continue-button">Continue</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
