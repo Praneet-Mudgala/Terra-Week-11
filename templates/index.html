@@ -37,6 +37,47 @@
                 <button id="continue-button">Continue</button>
             </div>
         </section>
+
+        <section id="location-screen" class="hidden">
+            <h2>Where will you investigate?</h2>
+
+            <div id="location-list"></div>
+
+            <button id="location-notebook-button">Open Notebook</button>
+        </section>
+
+        <section id="exploration-screen" class="hidden">
+            <h2 id="location-name"></h2>
+
+            <p id="location-description"></p>
+
+            <h3>A few things catch your eye...</h3>
+
+            <div id="object-list"></div>
+
+            <div id="inspection-result" class="hidden">
+                <h3 id="inspected-object"></h3>
+                <p id="object-description"></p>
+                <p id="clue-text"></p>
+
+                <button id="close-inspection-button">Close</button>
+            </div>
+
+            <button id="notebook-button">Open Notebook</button>
+
+            <button id="back-button">Back</button>
+        </section>
+
+        <section id="notebook-screen" class="hidden">
+            <h2>Detective's Notebook</h2>
+
+            <p>Collected Evidence</p>
+
+            <div id="evidence-list"></div>
+
+            <button id="close-notebook-button">Close Notebook</button>
+        </section>
+
     </main>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>

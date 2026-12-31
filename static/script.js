@@ -1,3 +1,5 @@
+// 12/31/26 8:06 am There's a big copy paste in here but it's all code that I already wrote that was deleted when I opened this for some
+// reason, but I managed to find it and paste it back here.
 const titleScreen = document.getElementById("title-screen");
 const characterScreen = document.getElementById("character-screen");
 const dialogueScreen = document.getElementById("dialogue-screen");
@@ -7,17 +9,40 @@ const playerForm = document.getElementById("player-form");
 const dialogueText = document.getElementById("dialogue-text");
 const continueButton = document.getElementById("continue-button");
 
+const locationScreen = document.getElementById("location-screen");
+const explorationScreen = document.getElementById("exploration-screen");
+
+const locationList = document.getElementById("location-list");
+const locationName = document.getElementById("location-name");
+const locationDescription = document.getElementById("location-description");
+const objectList = document.getElementById("object-list");
+
+const inspectionResult = document.getElementById("inspection-result");
+const inspectedObject = document.getElementById("inspected-object");
+const objectDescription = document.getElementById("object-description");
+const clueText = document.getElementById("clue-text");
+const closeInspectionButton = document.getElementById("close-inspection-button")
+
+const notebookScreen = document.getElementById("notebook-screen");
+const evidenceList = document.getElementById("evidence-list");
+const notebookButton = document.getElementById("notebook-button");
+const locationNotebookButton = document.getElementById("location-notebook-button");
+const closeNotebookButton = document.getElementById("close-notebook-button");
+
+const backButton = document.getElementById("back-button");
+
 let dialogueLines = [];
 let currentLine = 0;
 let typing = false;
 let typeTimer = null;
-
+let previousScreen = "location";
+let clueTypeTimer = null;
+let clueTypingToken = 0;
 
 beginButton.addEventListener("click", function() {
     titleScreen.classList.add("hidden");
     characterScreen.classList.remove("hidden");
 });
-
 
 playerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -41,15 +66,20 @@ playerForm.addEventListener("submit", async function(event) {
         return;
     }
 
-    dialogueLines = result.dialogue;
-    currentLine = 0;
-
     characterScreen.classList.add("hidden");
     dialogueScreen.classList.remove("hidden");
 
-    showDialogue();
+    startDialogue(result.dialogue)
 })
 
+function startDialogue(lines) {
+    dialogueLines = lines;
+    currentLine = 0;
+
+    continueButton.style.display = "block";
+
+    showDialogue();
+}
 
 function showDialogue() {
     const line = dialogueLines[currentLine];
@@ -72,13 +102,12 @@ function showDialogue() {
     }, 35);
 }
 
-
 continueButton.addEventListener("click", function() {
     if (typing) {
         clearInterval(typeTimer);
         dialogueText.textContent = dialogueLines[currentLine];
-        typing = false
-        return
+        typing = false;
+        return;
     }
 
     currentLine++;
@@ -86,8 +115,212 @@ continueButton.addEventListener("click", function() {
     if (currentLine < dialogueLines.length) {
         showDialogue();
     } else {
-        continueButton.style.display = "none";
-        dialogueText.textContent = ">>"
+        dialogueScreen.classList.add("hidden");
+        loadLocations();
     }
 
+});
+
+async function loadLocations() {
+    const response = await fetch("/locations");
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error || "Could not load locations.")
+    }
+
+    if (!result.locations) {
+        throw new Error("The server did not return a location list.")
+    }
+
+    locationList.innerHTML = "";
+
+    locationScreen.classList.remove("hidden");
+    explorationScreen.classList.add("hidden");
+
+    result.locations.forEach(function(location) {
+        const button = document.createElement("button");
+
+        button.textContent = location;
+
+        button.addEventListener("click", function() {
+            enterLocation(location)
+        });
+
+        locationList.appendChild(button);
+
+    });
+}
+
+async function enterLocation(location) {
+    const response = await fetch("/enter_location", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            location: location
+        })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error);
+        return;
+    }
+
+    locationScreen.classList.add("hidden");
+    explorationScreen.classList.remove("hidden");
+
+    clearInterval(clueTypeTimer);
+    clueTypingToken++;
+
+    inspectionResult.classList.add("hidden");
+    inspectedObject.textContent = "";
+    objectDescription.textContent = "";
+    clueText.textContent = "";
+
+    locationName.textContent = result.name;
+    locationDescription.textContent = result.description;
+
+    objectList.innerHTML = "";
+
+    result.objects.forEach(function(object) {
+        const button = document.createElement("button");
+
+        button.textContent = object;
+
+        button.addEventListener("click", function() {
+            inspectObject(result.name, object);
+        });
+
+        objectList.appendChild(button);
+    });
+}
+
+function typeClueText(element, text, token) {
+    return new Promise(function(resolve) {
+        element.textContent = "";
+        let character = 0;
+
+        clueTypeTimer = setInterval(function() {
+            if (token !== clueTypingToken) {
+                clearInterval(clueTypeTimer);
+                resolve();
+                return;
+            }
+
+            element.textContent += text[character];
+            character++;
+
+            if (character >= text.length) {
+                clearInterval(clueTypeTimer);
+                resolve();
+            }
+        }, 25);
+    });
+}
+
+async function inspectObject(location, object) {
+    const response = await fetch("/inspect_object", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            location: location,
+            object: object
+        })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error);
+        return;
+    }
+
+    clearInterval(clueTypeTimer);
+    const token = ++clueTypingToken;
+
+    inspectionResult.classList.remove("hidden");
+
+    let evidenceMessage;
+
+    if (result.clue_found) {
+        if (result.new_clue) {
+            evidenceMessage = "New evidence: " + result.clue;
+        } else {
+            evidenceMessage = "You already recorded this evidence: " + result.clue
+        }
+    } else {
+        evidenceMessage = "This does not seem to be important to the case.";
+    }
+
+    await typeClueText(inspectedObject, result.object, token);
+    await typeClueText(objectDescription, result.description, token);
+    await typeClueText(clueText, evidenceMessage, token);
+
+}
+
+closeInspectionButton.addEventListener("click", function() {
+    clearInterval(clueTypeTimer);
+    clueTypingToken++;
+
+    inspectionResult.classList.add("hidden");
+
+    inspectedObject.textContent = "";
+    objectDescription.textContent = "";
+    clueText.textContent = "";
+})
+
+notebookButton.addEventListener("click", function() {
+    openNotebook();
+})
+
+locationNotebookButton.addEventListener("click", function() {
+    openNotebook();
+})
+
+closeNotebookButton.addEventListener("click", function() {
+    notebookScreen.classList.add("hidden");
+    
+    if (previousScreen === "exploration") {
+        explorationScreen.classList.remove("hidden");
+    } else {
+        locationScreen.classList.remove("hidden");
+    }
+})
+
+async function openNotebook() {
+    previousScreen = !explorationScreen.classList.contains("hidden")
+        ? "exploration"
+        : "location";
+
+    const response = await fetch("/get_clues");
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert("Could not load evidence.");
+        return;
+    }
+
+    evidenceList.innerHTML = "";
+
+    if (result.clues.length === 0) {
+        evidenceList.textContent = "You have not discovered any clues yet.";
+    } else {
+        result.clues.forEach(function(clue, index) {
+            const evidence = document.createElement("p");
+
+            evidence.textContent = (index + 1) + ". " + clue.location + ": " + clue.clue;
+
+            evidenceList.appendChild(evidence);
+        });
+    }
+
+    locationScreen.classList.add("hidden");
+    explorationScreen.classList.add("hidden");
+    notebookScreen.classList.remove("hidden");
+}
+
+backButton.addEventListener("click", function() {
+    loadLocations();
 })

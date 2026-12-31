@@ -82,3 +82,52 @@ form {
 .hidden {
     display: none;
 }
+
+#location-list,
+#object-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+#location-list button,
+#object-list button {
+    width: 100%;
+    max-width: 400px;
+    margin-top: 0;
+}
+
+#location-description {
+    line-height: 1.8;
+}
+
+#inspection-result {
+    background-color: #353644;
+    border: 2px solid #6d6e87;
+    padding: 15px;
+    margin-top: 25px;
+    line-height: 1.8;
+}
+
+#clue-text {
+    color: #f3de97;
+}
+
+#notebook-screen {
+    background-color: #353644;
+    border: 2px solid #6d6e87;
+    padding: 25px;
+    margin-top: 20px
+}
+
+#evidence-list {
+    text-align: left;
+    line-height: 1.8;
+    margin: 20px 0;
+}
+
+#evidence-list p {
+    border-bottom: 10x solid #6d6e87;
+    padding-bottom: 10px;
+}

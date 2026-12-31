@@ -1,15 +1,13 @@
 from flask import Flask, render_template, request, jsonify
-from game import create_introduction
+from game import game_action
 
 app = Flask(__name__)
 
 @app.route("/")
-
 def home():
     return render_template("index.html")
 
 @app.route("/start", methods=["POST"])
-
 def start_game():
     data = request.get_json()
 
@@ -27,9 +25,46 @@ def start_game():
     if age < 1 or age > 100:
         return jsonify({"error": "Please enter a valid age."}), 400
 
-    dialogue = create_introduction(name, age, town)
+    result = game_action("start_game", {
+        "name": name,
+        "age": age,
+        "town": town
+    })
 
-    return jsonify({"dialogue": dialogue})
+    return jsonify(result)
+
+@app.route("/locations")
+def get_location_list():
+    result = game_action("get_locations")
+    return jsonify(result)
+
+@app.route("/enter_location", methods=["POST"])
+def enter_location():
+    data = request.get_json()
+
+    result = game_action("enter_location", data)
+
+    if "error" in result:
+        return jsonify(result), 400
+
+    return jsonify(result)
+
+@app.route("/inspect_object", methods=["POST"])
+def inspect_object():
+    data = request.get_json()
+
+    result = game_action("inspect_object", data)
+
+    if "error" in result:
+        return jsonify(result), 400
+
+    return jsonify(result)
+
+@app.route("/get_clues")
+def get_clues():
+    result = game_action("get_clues")
+    return jsonify(result)
 
 if __name__ == "__main__":
     app.run(debug=True)
+

@@ -1,50 +1,14 @@
-import time
-
-def pause():
-    input("\n>>")
-
-def get_age():
-    while True:
-        try:
-            player_age = int(input("How old are you? "))
-            return player_age
-        except ValueError:
-            print("Please enter a number!")
-
-def get_player_info():
-    player_name = input("What is your name? ")
-    player_age = get_age()
-    town_name = input("What is the name of this town? ")
-
-    return player_name, player_age, town_name
-
-def create_introduction(name, age, town):
-    dialogue = []
-
-    dialogue.append(f"{name}, age {age}, has come to {town} to solve a crime.")
-
-    if age > 18:
-        dialogue.append("You are old enough to take on this case.")
-    elif age < 18:
-        dialogue.append("You are not old enough to take on this case, but you decided to do so anyways.")
-    else:
-        dialogue.append("You are just old enough to take on this case.")
-
-    dialogue.append("A person has gone missing in this town. You are determined to find out what happened.")
-
-    return dialogue
-
 locations = {
         "Police Station": {
             "description": "The local police station. You see a few officers inside.",
             "objects": {
                 "Case Files": {
                     "description": "The files on this case.",
-                    "clue": "There's a page on the possible suspects."
+                    "clue": "The missing-person report identifies Elias Ward, a town records clerk. He was last seen leaving the library on Friday evening. The report lists three people who had recently contacted him: Police Chief Barnes, librarian Margaret Ellis, and groundskeeper David Harris."
                 },
                 "Reception Desk": {
-                    "description": "The reception desk at the front. The chief is standing behind it.",
-                    "clue": "The chief investigated the case before. He probably knows something."
+                    "description": "The reception desk at the front. Chief Barnes is standing behind it.",
+                    "clue": "A copy of the station's dispatch logs shows that Chief Barnes signed out a patrol vehicle on Friday evening. However, in his written statement, he claims that he remained at the station throughout the night."
                 }
             },
             "visited": False
@@ -55,11 +19,11 @@ locations = {
             "objects": {
                 "Old Book": {
                     "description": "An old book about the history of this town.",
-                    "clue": "A loose piece of paper is tucked into the pages."
+                    "clue": "Inside the book, a loose piece of paper is tucked between the pages. It is a handwritten note saying: 'The original property records are missing. Barnes knows what happened to them. Meet me at the old house Friday at 9. -E'"
                 },
                 "Front Desk": {
                     "description": "The librarian's desk. She looks busy.",
-                    "clue": None
+                    "clue": "The library's checkout ledger shows that Chief Barnes borrowed the town's original property registry on Friday afternoon. The librarian Margaret Ellis confirms that he collected it himself."
                 }
             },
             "visited": False
@@ -70,11 +34,11 @@ locations = {
             "objects": {
                 "Notice Board": {
                     "description": "The notice board is filled with posters and advertisements.",
-                    "clue": None
+                    "clue": "A town council announcement reveals that a large property transfer involving land near the abandonded house is scheduled for the following Monday. The proposal was submitted by a company registered to Police Chief Barnes."
                 },
                 "Bushes": {
                     "description": "You see something glittering in the bushes.",
-                    "clue": "There is a key sitting in the leaves."
+                    "clue": "Between the leaves, you find a silver cufflink engraved with the letter 'B'. It has some dried mud and dirt on it."
                 }
             },
             "visited": False
@@ -85,11 +49,11 @@ locations = {
             "objects": {
                 "Front Door": {
                     "description": "The front door. You can't open it.",
-                    "clue": "The door is barricaded from inside."
+                    "clue": "The front door has fresh scratches around the lock. Someone appears to have tried to force it open from outside. There are also fresh footprints leading away from the door."
                 },
                 "Broken Window": {
                     "description": "There is a shattered window to the side of the house.",
-                    "clue": "Looks like you can get into the house from here."
+                    "clue": "A torn piece of dark blue fabric is caught on the broken glass. The fabric has a small silver button attached to it."
                 }
             },
             "visited": False
@@ -100,99 +64,94 @@ visited_locations = []
 
 obtained_clues = []
 
-def enter_location(location_name):
-    if location_name not in visited_locations:
-        visited_locations.append(location_name)
 
-    locations[location_name]["visited"] = True
+def game_action(action, data=None):
+    if data is None:
+        data = {}
 
-    print("You visited the " + location_name)
+    if action == "start_game":
+        name = data["name"]
+        age = data["age"]
+        town = data["town"]
 
-    pause()
+        dialogue = []
 
-    print(locations[location_name]["description"])
+        dialogue.append(f"{name}, age {age}, has come to {town} to solve a mystery.")
+        dialogue.append("A person recently went missing in this town.")
 
-    pause()
-
-    print("A few things catch your eye:")
-
-    pause()
-
-    while True:
-        for i, object in enumerate(locations[location_name]["objects"]):
-            print(f"\n{i} - " + object)
-            time.sleep(0.2)
-
-        try:
-            inspecting = int(input("WHich object will you inspect? Type the number or type -1 to leave. "))
-        except ValueError:
-            print("Please enter a valid number choice.")
-            continue
-
-        if inspecting == -1:
-            print("You chose to stop exploring " + location_name)
-            pause()
-            break
-        if inspecting < 0 or inspecting >= len(locations[location_name]["objects"]):
-            print("Please enter a valid number choice.")
-            pause()
-            continue
-
-        object_names = list(locations[location_name]["objects"].keys())
-        object_name = object_names[inspecting]
-
-        inspect_object(location_name, object_name)
-
-        pause()
-
-def explore_town(town):
-    while True:
-        print("\nLocations in " + town)
-        time.sleep(0.2)
-    
-        for i, location in enumerate(locations):
-            print(f"{i}. {location}")
-            
-        try:
-            visiting = int(input("Which location will you go to? Type the number or type -1 to leave. "))
-        except ValueError:
-            print("Please enter a valid number choice..")
-            continue
-    
-        if visiting == -1:
-            print("You chose to stop exploring " + town)
-            pause()
-            break
-    
-        if visiting < 0 or visiting >= len(locations):
-            print("That is not a valid location.")
-            pause()
-            continue
-
-        location_names = list(locations.keys())
+        if age > 18:
+            dialogue.append("You are a qualified detective and are determined to find out what happened. ")
+        elif age < 18:
+            dialogue.append("You are too young to be a detective... ")
+            dialogue.append("But you are determined to find out what happened. ")
+        else:
+            dialogue.append("You are a new detective, and you are determined to find out what happened. ")
         
-        chosen_location = location_names[visiting]
-    
-        enter_location(chosen_location)
-    
-    print("\nYou finished exploring")
-    time.sleep(0.2)
-    print("Locations visited: ", visited_locations)
-    time.sleep(0.2)
+        return {"dialogue": dialogue}
 
-def inspect_object(location_name, object_name):
-    object_data = locations[location_name]["objects"][object_name]
-    print("You inspected the " + object_name)
-    pause()
-    print(object_data["description"])
-    pause()
-    if object_data["clue"] is not None:
-        print("You found a clue!")
-        time.sleep(0.2)
-        print(object_data["clue"])
-        if object_data["clue"] not in obtained_clues:
-            obtained_clues.append(object_data["clue"])
-        pause()
+    elif action == "get_locations":
+        return {"locations": list(locations.keys())}
+
+    elif action == "enter_location":
+        location_name = data["location"]
+
+        if location_name not in locations:
+            return {"error": "Location not found."}
+
+        location_data = locations[location_name]
+
+        return {
+            "name": location_name,
+            "description": location_data["description"],
+            "objects": list(location_data["objects"].keys())
+        }
+
+    elif action == "inspect_object":
+        location_name = data["location"]
+        object_name = data["object"]
+
+        if location_name not in locations:
+            return {"error": "Location not found."}
+
+        if object_name not in locations[location_name]["objects"]:
+            return {"error": "Object not found."}
+
+        object_data = locations[location_name]["objects"][object_name]
+
+        description = object_data["description"]
+        clue = object_data["clue"]
+
+        if clue is None:
+            return {
+                "object": object_name,
+                "description": description,
+                "clue_found": False
+            }
+
+        new_clue = not any(
+            entry["clue"] == clue and entry["location"] == location_name
+            for entry in obtained_clues
+        )
+
+        if new_clue:
+            obtained_clues.append({
+                "location": location_name,
+                "clue": clue
+            })
+
+        return {
+            "object": object_name,
+            "description": description,
+            "clue_found": True,
+            "clue": clue,
+            "new_clue": new_clue
+        }
+        
+    elif action == "get_clues":
+        return {
+            "clues": obtained_clues
+        }
+    
     else:
-        print("It does not seem to be important.")
-        pause()
+        return {"error": "Unknown game action."}
+
