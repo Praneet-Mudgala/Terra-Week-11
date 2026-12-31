@@ -29,7 +29,11 @@ const notebookButton = document.getElementById("notebook-button");
 const locationNotebookButton = document.getElementById("location-notebook-button");
 const closeNotebookButton = document.getElementById("close-notebook-button");
 
+const characterList = document.getElementById("character-list");
+
 const backButton = document.getElementById("back-button");
+
+const gameNotification = document.getElementById("game-notification");
 
 let dialogueLines = [];
 let currentLine = 0;
@@ -38,6 +42,19 @@ let typeTimer = null;
 let previousScreen = "location";
 let clueTypeTimer = null;
 let clueTypingToken = 0;
+let dialogueOnComplete = null;
+let notificationTimer = null;
+
+function showNotification(message) {
+    gameNotification.textContent = message;
+    gameNotification.classList.remove("hidden");
+
+    clearTimeout(notificationTimer);
+
+    notificationTimer = setTimeout(function() {
+        gameNotification.classList.add("hidden");
+    }, 3000);
+}
 
 beginButton.addEventListener("click", function() {
     titleScreen.classList.add("hidden");
@@ -72,12 +89,12 @@ playerForm.addEventListener("submit", async function(event) {
     startDialogue(result.dialogue)
 })
 
-function startDialogue(lines) {
+function startDialogue(lines, onComplete = loadLocations) {
     dialogueLines = lines;
     currentLine = 0;
+    dialogueOnComplete = onComplete;
 
     continueButton.style.display = "block";
-
     showDialogue();
 }
 
@@ -116,7 +133,10 @@ continueButton.addEventListener("click", function() {
         showDialogue();
     } else {
         dialogueScreen.classList.add("hidden");
-        loadLocations();
+        
+        if (dialogueOnComplete) {
+            dialogueOnComplete();
+        }
     }
 
 });
@@ -195,6 +215,72 @@ async function enterLocation(location) {
 
         objectList.appendChild(button);
     });
+
+    const characterResponse = await fetch("/get_characters", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({location: result.name})
+    });
+
+    const characterResult = await characterResponse.json();
+
+    characterList.innerHTML = "";
+
+    characterResult.characters.forEach(function(character) {
+        const button = document.createElement("button");
+
+        button.textContent = "Talk to " + character;
+
+        button.addEventListener("click", function() {
+            talkToCharacter(result.name, character);
+        });
+
+        characterList.appendChild(button)
+    });
+}
+
+async function talkToCharacter(location, character) {
+    const response = await fetch("/talk_to_character", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            location: location,
+            character: character
+        })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error);
+        return;
+    }
+
+    explorationScreen.classList.add("hidden");
+    dialogueScreen.classList.remove("hidden");
+
+    startDialogue(result.dialogue, async function() {
+        const clueResponse = await fetch("/collect_character_clue", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                location: location,
+                character: character
+            })
+        });
+
+        const clueResult = await clueResponse.json();
+
+        if (!clueResponse.ok) {
+            alert(clueResult.error);
+        } else if (clueResult.new_clue) {
+            showNotification("You recorded some evidence in your notebook!");
+        } else {
+            showNotification("You already had this evidence recorded in your notebook...");
+        }
+
+        explorationScreen.classList.remove("hidden");
+    });
 }
 
 function typeClueText(element, text, token) {
@@ -247,11 +333,14 @@ async function inspectObject(location, object) {
     if (result.clue_found) {
         if (result.new_clue) {
             evidenceMessage = "New evidence: " + result.clue;
+            showNotification("You recorded some evidence in your notebook!");
         } else {
-            evidenceMessage = "You already recorded this evidence: " + result.clue
+            evidenceMessage = "You already recorded this evidence. Maybe check somewhere else.";
+            showNotification("You already had this evidence recorded in your notebook...");
         }
     } else {
-        evidenceMessage = "This does not seem to be important to the case.";
+        evidenceMessage = "This does not seem to be important to the case. Maybe check somewhere else.";
+        showNotification("You don't write anything in your notebook.")
     }
 
     await typeClueText(inspectedObject, result.object, token);
@@ -310,7 +399,7 @@ async function openNotebook() {
         result.clues.forEach(function(clue, index) {
             const evidence = document.createElement("p");
 
-            evidence.textContent = (index + 1) + ". " + clue.location + ": " + clue.clue;
+            evidence.textContent = (index + 1) + ". " + clue.location + " - " + clue.source + ": " + clue.clue;
 
             evidenceList.appendChild(evidence);
         });
@@ -324,3 +413,4 @@ async function openNotebook() {
 backButton.addEventListener("click", function() {
     loadLocations();
 })
+

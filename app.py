@@ -41,7 +41,6 @@ def get_location_list():
 @app.route("/enter_location", methods=["POST"])
 def enter_location():
     data = request.get_json()
-
     result = game_action("enter_location", data)
 
     if "error" in result:
@@ -52,13 +51,39 @@ def enter_location():
 @app.route("/inspect_object", methods=["POST"])
 def inspect_object():
     data = request.get_json()
-
     result = game_action("inspect_object", data)
 
     if "error" in result:
         return jsonify(result), 400
 
     return jsonify(result)
+
+@app.route("/get_characters", methods=["POST"])
+def get_characters():
+    data = request.get_json()
+    result = game_action("get_characters", data)
+    return jsonify(result)
+
+@app.route("/talk_to_character", methods=["POST"])
+def talk_to_character():
+    data = request.get_json()
+    result = game_action("talk_to_character", data)
+
+    if "error" in result:
+        return jsonify(result), 400
+
+    return jsonify(result)
+
+@app.route("/collect_character_clue", methods=["POST"])
+def collect_character_clue():
+    data = request.get_json()
+    result = game_action("collect_character_clue", data)
+
+    if "error" in result:
+        return jsonify(result), 400
+
+    return jsonify(result)
+
 
 @app.route("/get_clues")
 def get_clues():
