@@ -200,3 +200,42 @@ form {
     margin-top: 50px;
     letter-spacing: 8px;
 }
+
+#prove-it-evidence-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+#prove-it-evidence-list label {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background-color: #353644;
+    border: 2px solid #6d6e87;
+    border-radius: 5px;
+    padding: 15px;
+    text-align: left;
+    cursor: pointer;
+}
+
+#prove-it-evidence-list input[type="checkbox"] {
+    display: block;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: #f3de97;
+    cursor: pointer;
+}
+
+#prove-it-evidence-list label span {
+    flex: 1;
+    line-height: 1.6;
+}
+
+#prove-it-evidence-list label.selected-evidence {
+    border-color: #f3de97;
+    background-color: #41404a;
+}
