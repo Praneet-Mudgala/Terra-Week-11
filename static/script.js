@@ -496,15 +496,17 @@ async function presentEvidence(clue) {
     explorationScreen.classList.add("hidden");
     dialogueScreen.classList.remove("hidden");
 
-    if (result.new_reaction) {
-        startDialogue(result.response, function() {
-            explorationScreen.classList.remove("hidden");
-        });
-    } else {
-        startDialogue([result.response], function() {
-            explorationScreen.classList.remove("hidden");
-        });
-    }
+    const responseLines = Array.isArray(result.response)
+        ? result.response
+        : [result.response];
+    
+    startDialogue(responseLines, function() {
+        explorationScreen.classList.remove("hidden");
+
+        if (result.unlocked_clue) {
+            showNotification("You recorded some evidence in your notebook!");
+        }
+    });
 
 }
 
