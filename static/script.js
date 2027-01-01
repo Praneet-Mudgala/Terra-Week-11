@@ -7,6 +7,7 @@ const dialogueScreen = document.getElementById("dialogue-screen");
 const beginButton = document.getElementById("begin-button");
 const playerForm = document.getElementById("player-form");
 const dialogueText = document.getElementById("dialogue-text");
+const dialogueSpeaker = document.getElementById("dialogue-speaker")
 const continueButton = document.getElementById("continue-button");
 
 const locationScreen = document.getElementById("location-screen");
@@ -37,6 +38,8 @@ const proveItScreen = document.getElementById("prove-it-screen");
 const proveItEvidenceList = document.getElementById("prove-it-evidence-list");
 const proveItSubmitButton = document.getElementById("prove-it-submit-button");
 const proveItCancelButton = document.getElementById("prove-it-cancel-button");
+
+const endScreen = document.getElementById("end-screen");
 
 const characterList = document.getElementById("character-list");
 
@@ -113,6 +116,16 @@ function startDialogue(lines, onComplete = loadLocations) {
 function showDialogue() {
     const line = dialogueLines[currentLine];
 
+    const speaker = typeof line === "string"
+        ? "Narrator"
+        : line.speaker;
+    
+    const text = typeof line === "string"
+        ? line
+        : line.text;
+
+    dialogueSpeaker.textContent = speaker;
+
     dialogueText.textContent = "";
     typing = true;
 
@@ -121,10 +134,10 @@ function showDialogue() {
     clearInterval(typeTimer);
 
     typeTimer = setInterval(function () {
-        dialogueText.textContent += line[character];
+        dialogueText.textContent += text[character];
         character++;
 
-        if (character >= line.length) {
+        if (character >= text.length) {
             clearInterval(typeTimer);
             typing = false;
         }
@@ -134,7 +147,13 @@ function showDialogue() {
 continueButton.addEventListener("click", function() {
     if (typing) {
         clearInterval(typeTimer);
-        dialogueText.textContent = dialogueLines[currentLine];
+        
+        const line = dialogueLines[currentLine]
+
+        dialogueText.textContent = typeof line === "string"
+            ? line
+            : line.text;
+
         typing = false;
         return;
     }
@@ -731,9 +750,23 @@ async function presentEvidence(clue) {
 
             basementButton.textContent = "Enter Basement";
 
-            basementButton.addEventListener("click", function() {
-                inspectObject("House Interior", "Basement");
-            });
+            basementButton.addEventListener("click", async function() {
+                    const response = await fetch("/enter_basement", {
+                        method: "POST"
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        alert(result.error);
+                        return;
+                    }
+
+                    explorationScreen.classList.add("hidden");
+                    dialogueScreen.classList.remove("hidden");
+
+                    startDialogue(result.dialogue, showEndScreen);
+                });
 
             objectList.appendChild(basementButton);
 
@@ -754,3 +787,16 @@ cancelPresentationButton.addEventListener("click", function() {
 backButton.addEventListener("click", function() {
     loadLocations();
 })
+
+function showEndScreen() {
+    titleScreen.classList.add("hidden");
+    characterScreen.classList.add("hidden");
+    dialogueScreen.classList.add("hidden");
+    locationScreen.classList.add("hidden");
+    explorationScreen.classList.add("hidden");
+    notebookScreen.classList.add("hidden");
+    evidencePresentation.classList.add("hidden");
+    proveItScreen.classList.add("hidden");
+
+    endScreen.classList.remove("hidden");
+}

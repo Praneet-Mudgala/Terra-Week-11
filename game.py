@@ -10,7 +10,7 @@ locations = {
                 "Reception Desk": {
                     "description": "The reception desk at the front. Chief Barnes is standing behind it.",
                     "clue": "A copy of the station's dispatch logs shows that Chief Barnes signed out a patrol vehicle on Friday evening. In his written statement, he claims that he remained at the station throughout the night.",
-                    "notebook_clue": "The dispatch log shows that Chief Barnes signed out a vehicle Friday evening. This contradicts his statement that he was in the station throughout Friday night."
+                    "notebook_clue": "This seems important. The dispatch log shows that Chief Barnes signed out a vehicle Friday evening, but this contradicts with his statement."
                 }
             },
             "visited": False
@@ -22,12 +22,12 @@ locations = {
                 "Old Book": {
                     "description": "An old book about the history of this town.",
                     "clue": "Inside the book, a loose piece of paper is tucked between the pages. It is a handwritten note saying: 'I know what you're doing with the property records. Meet me at the old house Friday at 9. -E'",
-                    "notebook_clue": "A handwritten note signed '-E' was tucked in the old book. The writer knows what someone is doing with the property records and requests a meeting at the abandoned house on Friday at 9."
+                    "notebook_clue": "This seems important. A handwritten note signed '-E' was tucked in the old book. The writer knows what someone is doing with the property records and requests a meeting at the abandoned house on Friday at 9."
                 },
                 "Front Desk": {
                     "description": "The librarian's desk. She looks busy.",
                     "clue": "The library's checkout ledger shows that Chief Barnes borrowed the town's original property registry on Friday afternoon. The librarian Margaret Ellis confirms that he collected it himself.",
-                    "notebook_clue": "The librarian Margaret confirms that Chief Barnes came to borrow the original property registry of the town on Friday afternoon."
+                    "notebook_clue": "This seems important. The librarian Margaret confirms that Chief Barnes came to borrow the original property registry of the town on Friday afternoon."
                 }
             },
             "visited": False
@@ -39,7 +39,7 @@ locations = {
                 "Notice Board": {
                     "description": "The notice board is filled with posters and advertisements.",
                     "clue": "A town council announcement reveals that a large property transfer involving several plots of land near the abandoned house is scheduled for the following Monday. The proposal was submitted by a company registered to Henry Barnes.",
-                    "notebook_clue": "A company registered to Henry Barnes submitted a proposal to acquire several pieces of land near the abandoned house. The transfer is scheduled for Monday."
+                    "notebook_clue": "This seems important. A company registered to Henry Barnes submitted a proposal to acquire several pieces of land near the abandoned house. The transfer is scheduled for Monday."
                 },
                 "Bushes": {
                     "description": "You see something glittering in the bushes.",
@@ -61,7 +61,7 @@ locations = {
                 "Broken Window": {
                     "description": "There is a shattered window to the side of the house. However, thick wooden boards are nailed tightly over the opening from the inside.",
                     "clue": "The window is shattered, but it's been boarded up, so you can't tell what is inside. You cannot get in through here. On closer inspection, however, you see a piece of dark blue fabric caught on the broken window. There is a small silver button attached to it.",
-                    "notebook_clue": "The window was broken and barricaded from the inside, preventing entry. A piece of dark blue fabric with a silver button was caught on the broken window."
+                    "notebook_clue": "This seems important. The window was broken and barricaded from the inside, preventing entry. A piece of dark blue fabric with a silver button was caught on the broken window."
                 }
             },
             "visited": False
@@ -78,7 +78,7 @@ locations = {
                 "Old Floorboard": {
                     "description": "The floorboards are creaking and rotten. You see one near the back wall that looks slightly raised",
                     "clue": "You kneel down and examine the loose floorboard. You pull it up a bit more and feel a faint draft of air as you stare into the darkness below. There appears to be an empty space beneath the floor here, but you are unsure on how you could enter.",
-                    "notebook_clue": "There is a loose floorboard near the back wall that reveals a hollow space under the house. You are unsure where the entrance is, though."
+                    "notebook_clue": "This seems important. There is a loose floorboard near the back wall that reveals a hollow space under the house. You are unsure where the entrance is, though."
                 },
                 "Basement": {
                     "description": "A section of the living room floor has been exposed. The couch had been hiding the basement entrance.",
@@ -94,11 +94,11 @@ characters = {
         "Chief Barnes": {
             "description": "The police chief. He looks busy reviewing paperwork.",
             "dialogue": [
-                "Good afternoon, detective. What can I do for you?",
-                "I've already given my statement on Elias Ward.",
-                "I was at the station all Friday night working. I have nothing else to add."
+                {"speaker": "Police Chief Henry Barnes", "text": "Good afternoon, detective. What can I do for you?"},
+                {"speaker": "Police Chief Henry Barnes", "text": "I've already given my statement on Elias Ward."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I was at the station all Friday night working. I have nothing else to add." },
             ],
-            "clue": "Chief Barnes claims that he was at the police station all Friday night."
+            "clue": "This seems important. Chief Barnes claims that he was at the police station all Friday night, which contradicts with the dispatch logs."
         }
     },
 
@@ -106,11 +106,11 @@ characters = {
         "Margaret Ellis": {
             "description": "The town librarian. She seems willing to help.",
             "dialogue": [
-                "Hello, detective. Are you here about Elias?",
-                "He frequently visited the library before he disappeared.",
-                "Chief Barnes came here Friday afternoon to borrow the original property registry."
+                {"speaker": "Librarian Margaret Ellis", "text": "Hello, detective. Are you here about Elias?"},
+                {"speaker": "Librarian Margaret Ellis", "text": "He frequently visited the library before he disappeared."},
+                {"speaker": "Librarian Margaret Ellis", "text": "Chief Barnes came here Friday afternoon to borrow the original property registry."},
             ],
-            "clue": "Margaret Ellis confirms that Chief Barnes borrowed the original property registry Friday afternoon."
+            "clue": "This seems important. Margaret Ellis confirms that Chief Barnes borrowed the original property registry Friday afternoon."
         }
     },
 
@@ -118,13 +118,13 @@ characters = {
         "David Harris": {
             "description": "A groundskeeper taking a break near the town square.",
             "dialogue": [
-                "Hey, you're investigating Elias, right?",
-                "I saw someone out leaving that abandoned house Friday night. ",
-                "I couldn't see their face, but they were wearing a dark blue uniform. ",
-                "There was something flashing silver on their sleeve as they ran. ",
-                "Hope I could help you a bit. Elias was a nice guy. "
+                {"speaker": "Groundskeeper David Harris", "text": "Hey, you're investigating Elias, right?"},
+                {"speaker": "Groundskeeper David Harris", "text": "I saw someone out leaving that abandoned house Friday night. "},
+                {"speaker": "Groundskeeper David Harris", "text": "I couldn't see their face, but they were wearing a dark blue uniform. "},
+                {"speaker": "Groundskeeper David Harris", "text": "There was something flashing silver on their sleeve as they ran. "},
+                {"speaker": "Groundskeeper David Harris", "text": "Hope I could help you a bit. Elias was a nice guy. "},
             ],
-            "clue": "David Harris claims to have seen someone in a dark blue uniform with something silver on their sleeve leaving the abandoned house Friday night."
+            "clue": "This seems important. David Harris claims to have seen someone in a dark blue uniform with something silver on their sleeve leaving the abandoned house Friday night."
         }
     }
 }
@@ -159,29 +159,29 @@ required_evidence = [
 
 evidence_reactions = {
     ("Police Station", "Reception Desk"):
-        "I see, so the dispatch logs prove Barnes lied about staying at the station. (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "I see, so the dispatch logs prove Barnes lied about staying at the station. (David was convinced a bit.)"},
     ("Library", "Old Book"):
-        "So Elias arranged a meeting at the old house... He met someone there. (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "So Elias arranged a meeting at the old house... He met someone there. (David was convinced a bit.)"},
     ("Library", "Front Desk"):
-        "Barnes borrowed the original property registry just before Elias disappeared... That's suspicious. (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "Barnes borrowed the original property registry just before Elias disappeared... That's suspicious. (David was convinced a bit.)"},
     ("Town Square", "Notice Board"):
-        "So Barnes had a financial motive. His company would gain from those properties. (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "So Barnes had a financial motive. His company would gain from those properties. (David was convinced a bit.)"},
     ("Abandoned House", "Broken Window"):
-        "The dark blue fabric and silver button on the window... That matches who I saw and the police uniform! And you said the window was boarded, so there might be something in there, too. (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "The dark blue fabric and silver button on the window... That matches who I saw and the police uniform! And you said the window was boarded, so there might be something in there, too. (David was convinced a bit.)"},
         
     ("Police Station", "Chief Barnes"):
-        "So Barnes claims he was in the station all night, but the dispatch logs contradict him... (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "So Barnes claims he was in the station all night, but the dispatch logs contradict him... (David was convinced a bit.)"},
     ("Library", "Margaret Ellis"):
-        "Margaret confirmed that Barnes was interested in the original property boundaries right before the disappearance? (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "Margaret confirmed that Barnes was interested in the original property boundaries right before the disappearance? (David was convinced a bit.)"},
     ("Town Square", "David Harris"):
-        "I remember someone in a dark blue uniform with shining silver on their sleeve leaving the house at night... (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "I remember someone in a dark blue uniform with shining silver on their sleeve leaving the house at night... (David was convinced a bit.)"},
 
     ("Police Station", "Barnes's Cufflink Admission"):
-        "Barnes admitted that the cufflink belongs to him and that he lost it Friday evening! (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "Barnes admitted that the cufflink belongs to him and that he lost it Friday evening! (David was convinced a bit.)"},
     ("Library", "Margaret's Old Book Testimony"):
-        "So Margaret recognized that the letter was written by Elias, and that he was suspicious of someone changing the property records... (David was convinced a bit.)",
+        {"speaker": "Groundskeeper David Harris", "text": "So Margaret recognized that the letter was written by Elias, and that he was suspicious of someone changing the property records... (David was convinced a bit.)"},
     ("Library", "Margaret's Property Testimony"):
-        "Margaret confirmed that Barnes was interested in the original boundaries of the properties his company wanted... (David was convinced a bit.)"
+        {"speaker": "Groundskeeper David Harris", "text": "Margaret confirmed that Barnes was interested in the original boundaries of the properties his company wanted... (David was convinced a bit.)"}
 }
 
 def game_action(action, data=None):
@@ -244,18 +244,17 @@ def game_action(action, data=None):
             house_entered = True
 
             dialogue = [
-                "(David approaches the front door with you.)",
-                "Let's see if you're right. Help me get this door open.",
-                "(Together, you manage to break through the door.)",
-                "(The inside of the house is dark and dusty.)",
-                "There's no sign of Elias... But he must be here somewhere.",
-                "Let's look around."
+                {"speaker": "Narrator", "text": "(David approaches the front door with you.)"},
+                {"speaker": "Groundskeeper David Harris", "text": "Let's see if you're right. Help me get this door open."},
+                {"speaker": "Narrator", "text": "(Together, you manage to break through the door.)"},
+                {"speaker": "Narrator", "text": "(The inside of the house is dark and dusty.)"},
+                {"speaker": "Groundskeeper David Harris", "text": "There's no sign of Elias... But he must be here somewhere."},
+                {"speaker": "Groundskeeper David Harris", "text": "Let's look around."},
             ]
         else:
             dialogue = [
-                "(You and David return to the abandoned house.)",
-                "(The door is still open. You step inside.)",
-                "Let's find Elias. He must be around here somewhere..."
+                {"speaker": "Narrator", "text": "(You and David return to the abandoned house and step inside.)"},
+                {"speaker": "Groundskeeper David Harris", "text": "Let's find Elias. He must be around here somewhere..."}
             ]
 
         interior_objects = [
@@ -389,24 +388,26 @@ def game_action(action, data=None):
             if character_name not in characters[location_name]:
                 return {"error": "Character not found."}
 
-            clue = characters[location_name][character_name]["clue"]
+            character_data = characters[location_name][character_name]
 
-            new_clue = not any(
-                entry["clue"] == clue and entry["location"] == location_name
-                for entry in obtained_clues
-            )
+        clue = character_data["clue"]
 
-            if new_clue:
-                obtained_clues.append({
-                    "location": location_name,
-                    "source": character_name,
-                    "clue": clue
-                })
+        new_clue = not any(
+            entry["clue"] == clue and entry["location"] == location_name
+            for entry in obtained_clues
+        )
 
-            return {
-                "clue": clue,
-                "new_clue": new_clue
-            }
+        if new_clue:
+            obtained_clues.append({
+                "location": location_name,
+                "source": character_name,
+                "clue": clue
+            })
+
+        return {
+            "clue": clue,
+            "new_clue": new_clue
+        }
 
     elif action == "present_evidence":
         character = data["character"]
@@ -432,7 +433,7 @@ def game_action(action, data=None):
 
         if evidence_key in presented_evidence:
             return {
-                "response": "You already showed this to me.",
+                "response": "(You already showed this evidence to them. They don't seem to care.)",
                 "new_reaction": False
             }
 
@@ -447,10 +448,10 @@ def game_action(action, data=None):
             and evidence_source == "Reception Desk"
         ):
             response = [
-                "Yes, I did sign out a patrol vehicle.",
-                "I had important business to attend to.",
-                "I was working that whole night.",
-                "I've already explained myself, detective."
+                {"speaker": "Police Chief Henry Barnes", "text": "Yes, I did sign out a patrol vehicle."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I had important business to attend to."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I was working that whole night."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I've already explained myself, detective."}
             ]
 
         elif (
@@ -460,9 +461,9 @@ def game_action(action, data=None):
             and evidence_source == "Front Desk"
         ):
             response = [
-                "Yes, I did borrow the registry.",
-                "I needed to review the boundaries of some properties.",
-                "I was just conducting business for my company."
+                {"speaker": "Police Chief Henry Barnes", "text": "Yes, I did borrow the registry."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I needed to review the boundaries of some properties."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I was just conducting business for my company."}
             ]
 
             additional_clue= {
@@ -478,10 +479,10 @@ def game_action(action, data=None):
             and evidence_source == "Old Book"
         ):
             response = [
-                "You found this note in the library?",
-                "Elias seemed very interested in those property records...",
-                "I kept telling him that there is nothing unusual about them.",
-                "I don't know why he would arrange a meeting with me."
+                {"speaker": "Police Chief Henry Barnes", "text": "You found this note in the library?"},
+                {"speaker": "Police Chief Henry Barnes", "text": "Elias seemed very interested in those property records..."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I kept telling him that there is nothing unusual about them."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I don't know why he would arrange a meeting with me."}
             ]
 
             additional_clue = {
@@ -497,10 +498,10 @@ def game_action(action, data=None):
             and evidence_source == "Notice Board"
         ):
             response = [
-                "My company has every right to submit a property proposal.",
-                "The land near that house has been neglected for years.",
-                "The transfer is perfectly legal, and I just plan on developing the land.",
-                "I don't see how this relates to Elias."
+                {"speaker": "Police Chief Henry Barnes", "text": "My company has every right to submit a property proposal."},
+                {"speaker": "Police Chief Henry Barnes", "text": "The land near that house has been neglected for years."},
+                {"speaker": "Police Chief Henry Barnes", "text": "The transfer is perfectly legal, and I just plan on developing the land."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I don't see how this relates to Elias."}
             ]
 
         elif (
@@ -510,10 +511,10 @@ def game_action(action, data=None):
             and evidence_source == "Broken Window"
         ):
             response = [
-                "That looks like the fabric of a police uniform.",
-                "Our uniforms are dark blue and have silver buttons like that.",
-                "Every officer is issued the same uniform, though.",
-                "You could not identify anyone with that alone."
+                {"speaker": "Police Chief Henry Barnes", "text": "That looks like the fabric of a police uniform."},
+                {"speaker": "Police Chief Henry Barnes", "text": "Our uniforms are dark blue and have silver buttons like that."},
+                {"speaker": "Police Chief Henry Barnes", "text": "Every officer is issued the same uniform, though."},
+                {"speaker": "Police Chief Henry Barnes", "text": "You could not identify anyone with that alone."}
             ]
 
         elif (
@@ -523,15 +524,15 @@ def game_action(action, data=None):
             and evidence_source == "Bushes"
         ):
             response = [
-                "Where did you find that?",
-                "That... is one of my cufflinks.",
-                "I must have lost it Friday evening.",
+                {"speaker": "Police Chief Henry Barnes", "text": "Where did you find that?"},
+                {"speaker": "Police Chief Henry Barnes", "text": "That... is one of my cufflinks."},
+                {"speaker": "Police Chief Henry Barnes", "text": "I must have lost it Friday evening."}
             ]
 
             additional_clue = {
                 "location": "Police Station",
                 "source": "Barnes's Cufflink Admission",
-                "clue": "Barnes recognizes the silver cufflink as his own and admits that he lost it Friday evening. The cufflink is bright silver and sparkles in the light."
+                "clue": "This seems important. Barnes recognizes the silver cufflink as his own and admits that he lost it Friday evening. The cufflink is bright silver and sparkles in the light."
             }
 
         # Margaret Ellis Interactions
@@ -543,17 +544,17 @@ def game_action(action, data=None):
             and evidence_source == "Old Book"
         ):
             response = [
-                "Let me take a look at that note.",
-                "I recognize the handwriting, this was written by Elias.",
-                "He had been researching the town's property records before he disappeared.",
-                "He told me that some of the ownership entries didn't seem right.",
-                "He thought someone had been changing the records."
+                {"speaker": "Librarian Margaret Ellis", "text": "Let me take a look at that note."},
+                {"speaker": "Librarian Margaret Ellis", "text": "I recognize the handwriting, this was written by Elias."},
+                {"speaker": "Librarian Margaret Ellis", "text": "He had been researching the town's property records before he disappeared."},
+                {"speaker": "Librarian Margaret Ellis", "text": "He told me that some of the ownership entries didn't seem right."},
+                {"speaker": "Librarian Margaret Ellis", "text": "He thought someone had been changing the records."}
             ]
 
             additional_clue = {
                 "location": "Library",
                 "source": "Margaret's Old Book Testimony",
-                "clue": "Margaret recognizes that the note was written by Elias. She recalls that Elias was researching the town's property records. He believed that some ownership entries had been altered."
+                "clue": "This seems important. Margaret recognizes that the note was written by Elias. She recalls that Elias was researching the town's property records. He believed that some ownership entries had been altered."
             }
 
         elif (
@@ -563,16 +564,16 @@ def game_action(action, data=None):
             and evidence_source == "Notice Board"
         ):
             response = [
-                "Those properties? Chief Barnes asked me about their ownership records, actually.",
-                "He was interested in their original boundaries.",
-                "I assumed he was doing research for his company.",
-                "Now that you mention it, it is a bit odd."
+                {"speaker": "Librarian Margaret Ellis", "text": "Those properties? Chief Barnes asked me about their ownership records, actually."},
+                {"speaker": "Librarian Margaret Ellis", "text": "He was interested in their original boundaries."},
+                {"speaker": "Librarian Margaret Ellis", "text": "I assumed he was doing research for his company."},
+                {"speaker": "Librarian Margaret Ellis", "text": "Now that you mention it, it is a bit odd."}
             ]
 
             additional_clue = {
                 "location": "Library",
                 "source": "Margaret's Property Testimony",
-                "clue": "Margaret recalls that Barnes asked her about the original boundaries of the properties his company proposed to acquire. He seemed very interested in the land and the property records."
+                "clue": "This seems important. Margaret recalls that Barnes asked her about the original boundaries of the properties his company proposed to acquire. He seemed very interested in the land and the property records."
             }
 
         elif (
@@ -582,9 +583,9 @@ def game_action(action, data=None):
             and evidence_source == "Old Floorboard"
         ):
             response = [
-                "An empty space beneath the floor?",
-                "I do believe the house has a basement.",
-                "I can give you the schematics of the house, it might help you find the entrance."
+                {"speaker": "Librarian Margaret Ellis", "text": "An empty space beneath the floor?"},
+                {"speaker": "Librarian Margaret Ellis", "text": "I do believe the house has a basement."},
+                {"speaker": "Librarian Margaret Ellis", "text": "I can give you the schematics of the house, it might help you find the entrance."}
             ]
 
             additional_clue = {
@@ -602,8 +603,8 @@ def game_action(action, data=None):
             and evidence_source == "Front Door"
         ):
             response = [
-                "Those scratches were fresh?",
-                "That makes sense. I told you about that person I saw running away from the house Friday night."
+                {"speaker": "Groundskeeper David Harris", "text": "Those scratches were fresh?"},
+                {"speaker": "Groundskeeper David Harris", "text": "That makes sense. I told you about that person I saw running away from the house Friday night."}
             ]
 
             additional_clue = {
@@ -619,9 +620,9 @@ def game_action(action, data=None):
             and evidence_source == "Broken Window"
         ):
             response = [
-                "Wait, you found that at the house?",
-                "I recognize that dark blue fabric and silver buttons.",
-                "I couldn't see their face, but I'm sure this is what they were wearing."
+                {"speaker": "Groundskeeper David Harris", "text": "Wait, you found that at the house?"},
+                {"speaker": "Groundskeeper David Harris", "text": "I recognize that dark blue fabric and silver buttons."},
+                {"speaker": "Groundskeeper David Harris", "text": "I couldn't see their face, but I'm sure this is what they were wearing."}
             ]
 
         elif (
@@ -631,8 +632,8 @@ def game_action(action, data=None):
             and evidence_source == "Bushes"
         ):
             response = [
-                "That cufflink was just lying around?",
-                "That must have been what was flashing on their sleeve!",
+                {"speaker": "Groundskeeper David Harris", "text": "That cufflink was just lying around?"},
+                {"speaker": "Groundskeeper David Harris", "text": "That must have been what was flashing on their sleeve!"}
             ]
 
         elif (
@@ -642,9 +643,9 @@ def game_action(action, data=None):
             and evidence_source == "Old Floorboard"
         ):
             response = [
-                "There must be a basement in this house...",
-                "But I haven't seen an entrance anywhere.",
-                "If only we had the schematic of this house..."
+                {"speaker": "Groundskeeper David Harris", "text": "There must be a basement in this house..."},
+                {"speaker": "Groundskeeper David Harris", "text": "But I haven't seen an entrance anywhere."},
+                {"speaker": "Groundskeeper David Harris", "text": "If only we had the schematic of this house..."}
             ]
 
         elif (
@@ -657,11 +658,11 @@ def game_action(action, data=None):
                 return {"error": "You must enter the house first."}
 
             response = [
-                "A schematic of the house? I'll take a look.",
-                "It says that the basement entrance is in this room, but I don't see it.",
-                "Wait, look at that couch...",
-                "Someone must have dragged it over the entrance!",
-                "Come on, let's move it!"
+                {"speaker": "Groundskeeper David Harris", "text": "A schematic of the house? I'll take a look."},
+                {"speaker": "Groundskeeper David Harris", "text": "It says that the basement entrance is in this room, but I don't see it."},
+                {"speaker": "Groundskeeper David Harris", "text": "Wait, look at that couch..."},
+                {"speaker": "Groundskeeper David Harris", "text": "Someone must have dragged it over the entrance!"},
+                {"speaker": "Groundskeeper David Harris", "text": "Come on, let's move it!"},
             ]
 
             additional_clue = {
@@ -674,7 +675,7 @@ def game_action(action, data=None):
 
         else:
             return {
-                "response": "Huh? What does that mean? (They don't seem to care about this evidence.)",
+                "response": "(They don't seem to care about this evidence.)",
                 "new_reaction": False
             }
 
@@ -703,7 +704,7 @@ def game_action(action, data=None):
         if david_convinced:
             return {
                 "convinced": True,
-                "responses": ["Let's go to the house."]
+                "responses": [{"speaker": "Groundskeeper David Harris", "text": "Let's go to the house."}]
             }
 
         responses = []
@@ -732,7 +733,7 @@ def game_action(action, data=None):
             if evidence_key in evidence_reactions:
                 responses.append(evidence_reactions[evidence_key])
             else:
-                responses.append("I'm not sure how that helps. I don't see how that proves anything... (David was doubtful. Pick evidence that supports your claim!)")
+                responses.append({"speaker": "Groundskeeper David Harris", "text": "I'm not sure how that helps. That doesn't prove anything... (David was doubtful. Pick evidence that supports your claim!)"})
 
         missing_evidence = [
             evidence
@@ -743,11 +744,11 @@ def game_action(action, data=None):
         if not selected_keys:
             return {
                 "convinced": False,
-                "responses": ["Show me some evidence."]
+                "responses": [{"speaker": "Groundskeeper David Harris", "text": "Show me some evidence."}]
             }
 
         if missing_evidence:
-            responses.append("You were on to something, but I'll need more evidence than that.")
+            responses.append({"speaker": "Groundskeeper David Harris", "text": "You were on to something, but I'll need more evidence than that."})
 
             return {
                 "convinced": False,
@@ -755,15 +756,76 @@ def game_action(action, data=None):
             }
 
         david_convinced = True
-
-        responses.append("You're right. It's hard to believe, but Barnes must have done this. He must have trapped Elias in that house!")
-        responses.append("Come on, detective. I'll help you get inside.")
+        responses.append({"speaker": "Groundskeeper David Harris", "text": "You're right. It's hard to believe, but Barnes must have done this. He must have trapped Elias in that house!"})
+        responses.append({"speaker": "Groundskeeper David Harris", "text": "Come on, detective. I'll help you get inside."})
 
         return {
             "convinced": True,
             "responses": responses
         }
+
+    elif action == "enter_basement":
+        if not house_entered:
+            return {"error": "You must enter the house first."}
+
+        if not basement_unlocked:
+            return {"error": "You haven't discovered the basement entrance yet."}
+
+        dialogue = [
+            {"speaker": "Narrator", "text": "(You and David slowly descend the basement stairs. The room is almost completely dark.)"},
+            {"speaker": "Groundskeeper David Harris", "text": "Hello? Is anyone there?"},
+            {"speaker": "Records Clerk Elias Ward", "text": "Who's there?!"},
+            {"speaker": "Groundskeeper David Harris", "text": "Elias!"},
+            {"speaker": "Narrator", "text": "(You two rush downstairs. A young man is tied up on a chair.)"},
+            {"speaker": "Records Clerk Elias Ward", "text": "David! You found me!"},
+            {"speaker": "Groundskeeper David Harris", "text": "We were afraid you were dead... What happened?"},
+            {"speaker": "Narrator", "text": "(David unties Elias as he talks.)"},
+            {"speaker": "Records Clerk Elias Ward", "text": "It was Barnes! I tried confronting him about the property records, and..."},
+            {"speaker": "Detective", "text": "I thought so. All the evidence pointed to him, but we needed you to confirm it. Could you explain what happened?"},
+            {"speaker": "Records Clerk Elias Ward", "text": "He was using his position to take control of properties around town. He changed records and falsified ownership documents. He was making it all look legal."},
+            {"speaker": "Records Clerk Elias Ward", "text": "I looked into the original registry and realized what was happening. I left him a note to meet him so we could talk..."},
+            {"speaker": "Groundskeeper David Harris", "text": "And he attacked you?"},
+            {"speaker": "Records Clerk Elias Ward", "text": "Yeah. We started arguing, and when I threatened to expose him, he started attacking me."},
+            {"speaker": "Records Clerk Elias Ward", "text": "I tried escaping into the basement, and I ended up cornering myself."},
+            {"speaker": "Records Clerk Elias Ward", "text": "He knocked me out, and I woke up tied up down here."},
+            {"speaker": "Detective", "text": "Do you have any proof we can use against him?"},
+            {"speaker": "Records Clerk Elias Ward", "text": "Barnes already took the original property registry from the library..."},
+            {"speaker": "Records Clerk Elias Ward", "text": "But he forgot that there are two official copies of the documents. Since I'm the records clerk, I have the second copy."},
+            {"speaker": "Records Clerk Elias Ward", "text": "So I brought those documents with me to show him. They contain the original property records, unlike the copy that Barnes altered."},
+            {"speaker": "Records Clerk Elias Ward", "text": "But when I got here, I realized that he would just take those from me as well..."},
+            {"speaker": "Groundskeeper David Harris", "text": "So you hid them here!"},
+            {"speaker": "Records Clerk Elias Ward", "text": "Yeah, they're upstairs. Follow me."},
+            {"speaker": "Narrator", "text": "(Elias leads you upstairs and lifts the couch cushion.)"},
+            {"speaker": "Narrator", "text": "(Underneath you find the folder full of documents.)"},
+            {"speaker": "Detective", "text": "These are perfect. Barnes can't get out of this now."},
+            {"speaker": "Groundskeeper David Harris", "text": "Looks like we have everything we need. Let's finish this."},
+            {"speaker": "Narrator", "text": "(The three of you head for the police station. Elias waits outside while you and David step inside.)"},
+            {"speaker": "Police Chief Henry Barnes", "text": "Oh, hello. Have you found anything on the case yet, or do you need some help?"},
+            {"speaker": "Detective", "text": "No, chief. We've already found Elias."},
+            {"speaker": "Police Chief Henry Barnes", "text": "No need to lie. Are you giving up on the case?"},
+            {"speaker": "Narrator", "text": "(Elias walks into the station.)"},
+            {"speaker": "Records Clerk Elias Ward", "text": "Stop playing dumb. They already know what you did."},
+            {"speaker": "Detective", "text": "Elias has the second copy of the original property records. We have proof that you altered the copy in the library."},
+            {"speaker": "Police Chief Henry Barnes", "text": "You... You don't understand..."},
+            {"speaker": "Groundskeeper David Harris", "text": "There's nothing you can say. The evidence speaks for itself."},
+            {"speaker": "Police Chief Henry Barnes", "text": "... Enough! I'm just doing what's best for this town."},
+            {"speaker": "Police Chief Henry Barnes", "text": "I would have let you go after Monday once the property transfer went through."},
+            {"speaker": "Police Chief Henry Barnes", "text": "I only got rid of you because you were getting in my way, even after I told you several times to let it go."},
+            {"speaker": "Police Chief Henry Barnes", "text": "That property is being wasted. Once I own it, I'll develop it and expand the town!"},
+            {"speaker": "Groundskeeper David Harris", "text": "You wanted the land for the money. You falsified records. You kidnapped a citizen."},
+            {"speaker": "Records Clerk Elias Ward", "text": "You're finished, Barnes."},
+            {"speaker": "Detective", "text": "Henry Barnes, you are under arrest."},
+            {"speaker": "Narrator", "text": "(Barnes tries to run out of the back door, but the nearby police officers had been listening to the entire confrontation.)"},
+            {"speaker": "Narrator", "text": "(They rush forward and stop Barnes before he reaches the door.)"},
+            {"speaker": "Police Chief Henry Barnes", "text": "STOP! I'm your chief! You can't arrest me!"},
+            {"speaker": "Narrator", "text": "(The officers cuff Barnes and lead him away as he keeps yelling.)"},
+            {"speaker": "Records Clerk Elias Ward", "text": "Thank you both. I didn't think I'd make it out of that basement..."},
+            {"speaker": "Records Clerk Elias Ward", "text": "And now we've brought Barnes to justice."},
+            {"speaker": "Groundskeeper David Harris", "text": "I'm glad we got there in time."},
+            {"speaker": "Detective", "text": "This case is finally over. We can rest now."}
+        ]
+
+        return {"dialogue": dialogue}
     
     else:
         return {"error": "Unknown game action."}
-

@@ -113,6 +113,15 @@ def enter_house():
 
     return jsonify(result)
 
+@app.route("/enter_basement", methods=["POST"])
+def enter_basement():
+    result = game_action("enter_basement")
+
+    if "error" in result:
+        return jsonify(result), 400
+
+    return jsonify(result)
+
 @app.route("/get_clues")
 def get_clues():
     result = game_action("get_clues")
