@@ -33,6 +33,11 @@ const evidencePresentation = document.getElementById("evidence-presentation");
 const presentationEvidenceList = document.getElementById("presentation-evidence-list");
 const cancelPresentationButton = document.getElementById("cancel-presentation-button");
 
+const proveItScreen = document.getElementById("prove-it-screen");
+const proveItEvidenceList = document.getElementById("prove-it-evidence-list");
+const proveItSubmitButton = document.getElementById("prove-it-submit-button");
+const proveItCancelButton = document.getElementById("prove-it-cancel-button");
+
 const characterList = document.getElementById("character-list");
 
 const backButton = document.getElementById("back-button");
@@ -243,6 +248,56 @@ async function enterLocation(location) {
 
         characterList.appendChild(button)
     });
+
+    currentLocation = result.name;
+    currentCharacter = null;
+
+    showEvidenceButton();
+
+    if (result.can_enter_house) {
+        const enterHouseButton = document.createElement("button");
+
+        enterHouseButton.textContent = "Enter House with David";
+
+        enterHouseButton.addEventListener("click", function() {
+            enterHouse();
+        });
+
+        enterHouseButton.classList.add("enter-house-button");
+
+        characterList.appendChild(enterHouseButton)
+    }
+}
+
+async function enterHouse() {
+    const response = await fetch("/enter_house", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error);
+        return;
+    }
+
+    explorationScreen.classList.add("hidden");
+    dialogueScreen.classList.remove("hidden");
+
+    startDialogue(result.dialogue, function() {
+        locationName.textContent = "Abandoned House - Interior";
+        locationDescription.textContent = "You step inside the abandoned house. Dust covers the furniture and the room is dim. You and David begin to search for Elias.";
+        
+        objectList.innerHTML = "";
+        characterList.innerHTML = "";
+
+        inspectionResult.classList.remove("hidden");
+        explorationScreen.classList.remove("hidden");
+
+        showNotification("Search for Elias!")
+    })
 }
 
 async function talkToCharacter(location, character) {
@@ -290,21 +345,6 @@ async function talkToCharacter(location, character) {
 
         explorationScreen.classList.remove("hidden");
 
-        const presentButton = document.createElement("button");
-
-        presentButton.textContent = "Present Evidence";
-
-        presentButton.addEventListener("click", function() {
-            openEvidencePresentation();
-        });
-
-        characterList.querySelectorAll(".present-evidence-button").forEach(function(button) {
-            button.remove();
-        })
-
-        presentButton.classList.add("present-evidence-button");
-
-        characterList.appendChild(presentButton);
     });
 }
 
@@ -329,6 +369,38 @@ function typeClueText(element, text, token) {
             }
         }, 25);
     });
+}
+
+function showEvidenceButton() {
+    characterList.querySelectorAll(".present-evidence-button, .prove-it-button").forEach(function(button) {
+        button.remove();
+    });
+
+    const presentButton = document.createElement("button");
+
+    presentButton.textContent = "Present Evidence";
+
+    presentButton.addEventListener("click", function() {
+        openEvidencePresentation();
+    });
+
+    presentButton.classList.add("present-evidence-button");
+
+    characterList.appendChild(presentButton);
+
+    if (currentLocation === "Town Square") {
+        const proveButton = document.createElement("button");
+
+        proveButton.textContent = "Prove It";
+
+        proveButton.addEventListener("click", function() {
+            openProveIt();
+        });
+
+        proveButton.classList.add("prove-it-button");
+
+        characterList.appendChild(proveButton);
+    }
 }
 
 async function inspectObject(location, object) {
@@ -469,13 +541,115 @@ async function openEvidencePresentation() {
     inspectionResult.classList.add("hidden");
 }
 
+async function openProveIt() {
+    const response = await fetch("/get_clues");
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert("Could not load evidence");
+        return;
+    }
+
+    proveItEvidenceList.innerHTML = "";
+
+    if (!result.clues || result.clues.length === 0) {
+        proveItEvidenceList.textContent = "You have no evidence."
+    } else {
+        result.clues.forEach(function(clue, index) {
+            const label = document.createElement("label");
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+
+            checkbox.dataset.location = clue.location;
+            checkbox.dataset.source = clue.source;
+
+            checkbox.addEventListener("change", function() {
+                label.classList.toggle("selected-evidence", checkbox.checked);
+            });
+
+            const description = document.createElement("span");
+
+            description.textContent = (index + 1) + ". " + clue.location + " - " + clue.source + ": " + clue.clue;
+
+            label.appendChild(checkbox);
+            label.appendChild(description);
+
+            proveItEvidenceList.appendChild(label);
+        });
+    }
+
+    explorationScreen.classList.add("hidden");
+    proveItScreen.classList.remove("hidden");
+}
+
+proveItSubmitButton.addEventListener("click", async function() {
+    const selectedCheckboxes = proveItEvidenceList.querySelectorAll('input[type="checkbox"]:checked');
+
+    const selectedEvidence = Array.from(selectedCheckboxes).map(function(checkbox) {
+        return {
+            location: checkbox.dataset.location,
+            source: checkbox.dataset.source
+        };
+    });
+
+    const response = await fetch("/prove_it", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({evidence: selectedEvidence})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        alert(result.error);
+        return;
+    }
+
+    proveItScreen.classList.add("hidden");
+    dialogueScreen.classList.remove("hidden");
+
+    startDialogue(result.responses, function() {
+        explorationScreen.classList.remove("hidden");
+
+        if (result.convinced) {
+            const proveButton = characterList.querySelector(".prove-it-button");
+
+            if (proveButton) {
+                proveButton.textContent = "David Agreed to Help!";
+                proveButton.disabled = true;
+            }
+
+            showNotification("David has agreed to help you! Go to the abandoned house!")
+        }
+    })
+})
+
+proveItCancelButton.addEventListener("click", function() {
+    proveItScreen.classList.add("hidden");
+    explorationScreen.classList.remove("hidden");
+})
+
 async function presentEvidence(clue) {
+    const characterLocations = {
+        "Police Station": "Chief Barnes",
+        "Library": "Margaret Ellis",
+        "Town Square": "David Harris"
+    };
+
+    const character = characterLocations[currentLocation];
+
+    if (!character) {
+        showNotification("There is no one here to show evidence to.");
+        return;
+    }
+
     const response = await fetch("/present_evidence", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
             location: currentLocation,
-            character: currentCharacter,
+            character: character,
             evidence_location: clue.location,
             evidence_source: clue.source 
         })
@@ -487,7 +661,7 @@ async function presentEvidence(clue) {
         alert(result.error);
         return;
     }
-
+    
     evidencePresentation.classList.add("hidden");
 
     objectList.classList.remove("hidden");

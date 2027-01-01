@@ -59,9 +59,9 @@ locations = {
                     "notebook_clue": "Fresh scratches on the door and footprints suggest that someone recently tampered with the front door and left."
                 },
                 "Broken Window": {
-                    "description": "There is a shattered window to the side of the house.",
-                    "clue": "A torn piece of dark blue fabric is caught on the broken glass. The fabric has a small silver button attached to it.",
-                    "notebook_clue": "A piece of dark blue fabric with a silver button was caught on the broken window."
+                    "description": "There is a shattered window to the side of the house. However, thick wooden boards are nailed tightly over the opening from the inside.",
+                    "clue": "The window is shattered, but it's been boarded up, so you can't tell what is inside. You cannot get in through here. On closer inspection, however, you see a piece of dark blue fabric caught on the broken window. There is a small silver button attached to it.",
+                    "notebook_clue": "The window was broken and barricaded from the inside, preventing entry. A piece of dark blue fabric with a silver button was caught on the broken window."
                 }
             },
             "visited": False
@@ -114,8 +114,55 @@ obtained_clues = []
 
 presented_evidence = []
 
+david_convinced = False
+
+house_entered = False
+
+required_evidence = [
+    ("Police Station", "Reception Desk"),
+    ("Library", "Old Book"),
+    ("Library", "Front Desk"),
+    ("Town Square", "Notice Board"),
+    ("Abandoned House", "Broken Window"),
+
+    ("Police Station", "Chief Barnes"),
+    ("Library", "Margaret Ellis"),
+    ("Town Square", "David Harris"),
+
+    ("Police Station", "Barnes's Cufflink Admission"),
+    ("Library", "Margaret's Old Book Testimony"),
+    ("Library", "Margaret's Property Testimony")
+]
+
+evidence_reactions = {
+    ("Police Station", "Reception Desk"):
+        "I see, so the dispatch logs prove Barnes lied about staying at the station. (David was convinced a bit.)",
+    ("Library", "Old Book"):
+        "So Elias arranged a meeting at the old house... He met someone there. (David was convinced a bit.)",
+    ("Library", "Front Desk"):
+        "Barnes borrowed the original property registry just before Elias disappeared... That's suspicious. (David was convinced a bit.)",
+    ("Town Square", "Notice Board"):
+        "So Barnes had a financial motive. His company would gain from those properties. (David was convinced a bit.)",
+    ("Abandoned House", "Broken Window"):
+        "The dark blue fabric and silver button on the window... That matches who I saw and the police uniform! And you said the window was boarded, so there might be something in there, too. (David was convinced a bit.)",
+        
+    ("Police Station", "Chief Barnes"):
+        "So Barnes claims he was in the station all night, but the dispatch logs contradict him... (David was convinced a bit.)",
+    ("Library", "Margaret Ellis"):
+        "Margaret confirmed that Barnes was interested in the original property boundaries right before the disappearance? (David was convinced a bit.)",
+    ("Town Square", "David Harris"):
+        "I remember someone in a dark blue uniform with shining silver on their sleeve leaving the house at night... (David was convinced a bit.)",
+
+    ("Police Station", "Barnes's Cufflink Admission"):
+        "Barnes admitted that the cufflink belongs to him and that he lost it Friday evening! (David was convinced a bit.)",
+    ("Library", "Margaret's Old Book Testimony"):
+        "So Margaret recognized that the letter was written by Elias, and that he was suspicious of someone changing the property records... (David was convinced a bit.)",
+    ("Library", "Margaret's Property Testimony"):
+        "Margaret confirmed that Barnes was interested in the original boundaries of the properties his company wanted... (David was convinced a bit.)"
+}
 
 def game_action(action, data=None):
+    global david_convinced, house_entered, obtained_clues
     if data is None:
         data = {}
 
@@ -153,7 +200,35 @@ def game_action(action, data=None):
         return {
             "name": location_name,
             "description": location_data["description"],
-            "objects": list(location_data["objects"].keys())
+            "objects": list(location_data["objects"].keys()),
+            "can_enter_house": location_name == "Abandoned House" and david_convinced
+        }
+
+    elif action == "enter_house":
+        if not david_convinced:
+            return {"error": "You need David's help to enter the house."}
+
+        if not house_entered:
+            house_entered = True
+
+            dialogue = [
+                "(David approaches the front door with you.)",
+                "Let's see if you're right. Help me get this door open.",
+                "(Together, you manage to break through the door.)",
+                "(The inside of the house is dark and dusty.)",
+                "There's no sign of Elias... But he must be here somewhere.",
+                "Let's look around."
+            ]
+        else:
+            dialogue = [
+                "(You and David return to the abandoned house.)",
+                "(The door is still open. You step inside.)",
+                "Let's find Elias. He must be around here somewhere..."
+            ]
+
+        return {
+            "entered": True,
+            "dialogue": dialogue
         }
 
     elif action == "inspect_object":
@@ -322,7 +397,7 @@ def game_action(action, data=None):
             additional_clue= {
                 "location": "Police Station",
                 "source": "Barnes's Registry Admission",
-                "clue": "Barnes confirms that he borrowed the original property registry to review the boundaries of the properties that his company wanted to accquire around the abandoned house."
+                "clue": "Barnes confirms that he borrowed the original property registry to review the boundaries of the properties that his company wanted to acquire around the abandoned house."
             }
 
         elif (
@@ -366,7 +441,7 @@ def game_action(action, data=None):
             response = [
                 "That looks like the fabric of a police uniform.",
                 "Our uniforms are dark blue and have silver buttons like that.",
-                "Every officer is issues the same uniform, though.",
+                "Every officer is issued the same uniform, though.",
                 "You could not identify anyone with that alone."
             ]
 
@@ -439,13 +514,13 @@ def game_action(action, data=None):
         ):
             response = [
                 "Those scratches were fresh?",
-                "That makes sense. That person I saw running away from that house Friday night was coming from the front entrance."
+                "That makes sense. I told you about that person I saw running away from the house Friday night."
             ]
 
             additional_clue = {
                 "location": "Town Square",
                 "source": "David's Front Door Testimony",
-                "clue": "David recalls someone running away from the front door of the abandoned house Friday night. There are also signs of recent acitivity on the door."
+                "clue": "David recalls someone running away from the front door of the abandoned house Friday night. There are also signs of recent activity on the door."
             }
 
         elif (
@@ -493,6 +568,73 @@ def game_action(action, data=None):
             "response": response,
             "new_reaction": True,
             "unlocked_clue": additional_clue
+        }
+
+    elif action == "prove_it":
+        selected_evidence = data.get("evidence", [])
+
+        if david_convinced:
+            return {
+                "convinced": True,
+                "responses": ["Let's go to the house."]
+            }
+
+        responses = []
+        selected_keys = set()
+
+        for evidence in selected_evidence:
+            evidence_location = evidence.get("location")
+            evidence_source = evidence.get("source")
+
+            has_evidence = any(
+                entry["location"] == evidence_location
+                and entry["source"] == evidence_source
+                for entry in obtained_clues
+            )
+
+            if not has_evidence:
+                return {"error": "You have not collected all of the selected evidence."}
+
+            evidence_key = (evidence_location, evidence_source)
+
+            if evidence_key in selected_keys:
+                continue
+
+            selected_keys.add(evidence_key)
+
+            if evidence_key in evidence_reactions:
+                responses.append(evidence_reactions[evidence_key])
+            else:
+                responses.append("I'm not sure how that helps. I don't see how that proves anything... (David was doubtful. Pick evidence that supports your claim!)")
+
+        missing_evidence = [
+            evidence
+            for evidence in required_evidence
+            if evidence not in selected_keys
+        ]
+
+        if not selected_keys:
+            return {
+                "convinced": False,
+                "responses": ["Show me some evidence."]
+            }
+
+        if missing_evidence:
+            responses.append("You were on to something, but I'll need more evidence than that.")
+
+            return {
+                "convinced": False,
+                "responses": responses
+            }
+
+        david_convinced = True
+
+        responses.append("You're right. It's hard to believe, but Barnes must have done this. He must have trapped Elias in that house!")
+        responses.append("Come on, detective. I'll help you get inside.")
+
+        return {
+            "convinced": True,
+            "responses": responses
         }
     
     else:

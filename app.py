@@ -94,6 +94,25 @@ def present_evidence():
 
     return jsonify(result)
 
+@app.route("/prove_it", methods=["POST"])
+def prove_it():
+    data = request.get_json()
+    result = game_action("prove_it", data)
+
+    if "error" in result:
+        return jsonify(result), 400
+
+    return jsonify(result)
+
+@app.route("/enter_house", methods=["POST"])
+def enter_house():
+    result = game_action("enter_house")
+
+    if "error" in result:
+        return jsonify(result), 400
+
+    return jsonify(result)
+
 @app.route("/get_clues")
 def get_clues():
     result = game_action("get_clues")
