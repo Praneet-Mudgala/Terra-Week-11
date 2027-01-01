@@ -156,3 +156,24 @@ form {
         transform: translateY(0px);
     }
 }
+
+#evidence-presentation {
+    background-color: #292a35;
+    border: 2px solid #6d6e87;
+    border-radius: 5px;
+    padding: 15px;
+    margin: 15px auto;
+}
+
+#presentation-evidence-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+#presentation-evidence-list button {
+    width: 100%;
+    max-width: 500px;
+    text-align: left;
+}

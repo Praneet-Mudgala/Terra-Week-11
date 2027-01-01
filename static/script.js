@@ -29,6 +29,10 @@ const notebookButton = document.getElementById("notebook-button");
 const locationNotebookButton = document.getElementById("location-notebook-button");
 const closeNotebookButton = document.getElementById("close-notebook-button");
 
+const evidencePresentation = document.getElementById("evidence-presentation");
+const presentationEvidenceList = document.getElementById("presentation-evidence-list");
+const cancelPresentationButton = document.getElementById("cancel-presentation-button");
+
 const characterList = document.getElementById("character-list");
 
 const backButton = document.getElementById("back-button");
@@ -44,6 +48,8 @@ let clueTypeTimer = null;
 let clueTypingToken = 0;
 let dialogueOnComplete = null;
 let notificationTimer = null;
+let currentCharacter = null;
+let currentLocation = null;
 
 function showNotification(message) {
     gameNotification.textContent = message;
@@ -256,6 +262,9 @@ async function talkToCharacter(location, character) {
         return;
     }
 
+    currentCharacter = character;
+    currentLocation = location;
+
     explorationScreen.classList.add("hidden");
     dialogueScreen.classList.remove("hidden");
 
@@ -280,6 +289,22 @@ async function talkToCharacter(location, character) {
         }
 
         explorationScreen.classList.remove("hidden");
+
+        const presentButton = document.createElement("button");
+
+        presentButton.textContent = "Present Evidence";
+
+        presentButton.addEventListener("click", function() {
+            openEvidencePresentation();
+        });
+
+        characterList.querySelectorAll(".present-evidence-button").forEach(function(button) {
+            button.remove();
+        })
+
+        presentButton.classList.add("present-evidence-button");
+
+        characterList.appendChild(presentButton);
     });
 }
 
@@ -410,7 +435,87 @@ async function openNotebook() {
     notebookScreen.classList.remove("hidden");
 }
 
+async function openEvidencePresentation() {
+    const response = await fetch("/get_clues");
+    const result = await response.json()
+
+    if (!response.ok) {
+        alert("Could not load evidence.");
+        return;
+    }
+
+    presentationEvidenceList.innerHTML = "";
+
+    if (!result.clues || result.clues.length === 0) {
+        presentationEvidenceList.textContent = "You have no evidence to present.";
+    } else {
+        result.clues.forEach(function(clue, index) {
+            const button = document.createElement("button");
+
+            button.textContent = (index + 1) + ". " + clue.location + " - " + clue.source + ": " + clue.clue;
+
+            button.addEventListener("click", function () {
+                presentEvidence(clue);
+            });
+
+            presentationEvidenceList.appendChild(button);
+        });
+    }
+
+    evidencePresentation.classList.remove("hidden")
+
+    objectList.classList.add("hidden");
+    characterList.classList.add("hidden");
+    inspectionResult.classList.add("hidden");
+}
+
+async function presentEvidence(clue) {
+    const response = await fetch("/present_evidence", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            location: currentLocation,
+            character: currentCharacter,
+            evidence_location: clue.location,
+            evidence_source: clue.source 
+        })
+    });
+
+    const result = await response.json()
+
+    if (!response.ok) {
+        alert(result.error);
+        return;
+    }
+
+    evidencePresentation.classList.add("hidden");
+
+    objectList.classList.remove("hidden");
+    characterList.classList.remove("hidden");
+
+    explorationScreen.classList.add("hidden");
+    dialogueScreen.classList.remove("hidden");
+
+    if (result.new_reaction) {
+        startDialogue(result.response, function() {
+            explorationScreen.classList.remove("hidden");
+        });
+    } else {
+        startDialogue([result.response], function() {
+            explorationScreen.classList.remove("hidden");
+        });
+    }
+
+}
+
+cancelPresentationButton.addEventListener("click", function() {
+    evidencePresentation.classList.add("hidden");
+    explorationScreen.classList.remove("hidden");
+
+    objectList.classList.remove("hidden");
+    characterList.classList.remove("hidden");
+})
+
 backButton.addEventListener("click", function() {
     loadLocations();
 })
-

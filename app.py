@@ -84,6 +84,15 @@ def collect_character_clue():
 
     return jsonify(result)
 
+@app.route("/present_evidence", methods=["POST"])
+def present_evidence():
+    data = request.get_json()
+    result = game_action("present_evidence", data)
+
+    if "error" in result:
+        return jsonify(result), 400
+
+    return jsonify(result)
 
 @app.route("/get_clues")
 def get_clues():

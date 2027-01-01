@@ -22,7 +22,7 @@ locations = {
                 "Old Book": {
                     "description": "An old book about the history of this town.",
                     "clue": "Inside the book, a loose piece of paper is tucked between the pages. It is a handwritten note saying: 'I know what you're doing with the property records. Meet me at the old house Friday at 9. -E",
-                    "notebook_clue": "A handwritten note signed by 'E' directed to an unknown person was folded inside of the book. 'E' tells the reciever that they know what they are doing with the property records, and asks to meet at the abandonded house on Friday night at 9."
+                    "notebook_clue": "A handwritten note signed '-E' was tucked in the old book. The writer knows what someone is doing with the property records and requests a meeting at the abandonded house on Friday at 9."
                 },
                 "Front Desk": {
                     "description": "The librarian's desk. She looks busy.",
@@ -38,13 +38,13 @@ locations = {
             "objects": {
                 "Notice Board": {
                     "description": "The notice board is filled with posters and advertisements.",
-                    "clue": "A town council announcement reveals that a large property transfer involving several plots of land near the abandonded house is scheduled for the following Monday. The proposal was submitted by a company registered to Henry Barnes.",
-                    "notebook_clue": "A company registered to Henry Barnes submitted a proposal to acquire several pieces of land near the abandonded house. The transfer is scheduled for Monday."
+                    "clue": "A town council announcement reveals that a large property transfer involving several plots of land near the abandoned house is scheduled for the following Monday. The proposal was submitted by a company registered to Henry Barnes.",
+                    "notebook_clue": "A company registered to Henry Barnes submitted a proposal to acquire several pieces of land near the abandoned house. The transfer is scheduled for Monday."
                 },
                 "Bushes": {
                     "description": "You see something glittering in the bushes.",
                     "clue": "Between the leaves, you find a silver cufflink engraved with the letter 'B'. It has some dried mud and dirt on it.",
-                    "notebook_clue": "A dirty silver cufflink engraved with the letter'B' was lying in the bushes."
+                    "notebook_clue": "A dirty silver cufflink engraved with the letter 'B' was lying in the bushes."
                 }
             },
             "visited": False
@@ -89,7 +89,7 @@ characters = {
                 "He frequently visited the library before he disappeared.",
                 "Chief Barnes came here Friday afternoon to borrow the original property registry."
             ],
-            "clue": "Ellis Margaret confirms that Chief Barnes borrowed the original property registry Friday afternoon."
+            "clue": "Margaret Ellis confirms that Chief Barnes borrowed the original property registry Friday afternoon."
         }
     },
 
@@ -98,11 +98,11 @@ characters = {
             "description": "A groundskeeper taking a break near the town square.",
             "dialogue": [
                 "Hey, you're investigating Elias, right?",
-                "I saw someone out near that abandonded house Friday night.",
+                "I saw someone out near that abandoned house Friday night.",
                 "I couldn't see their face, but they were wearing a dark blue uniform.",
                 "Hope I could help you a bit, he was a nice guy."
             ],
-            "clue": "David Harris claims to have seen someone in a dark blue uniform near the abandonded house Friday night."
+            "clue": "David Harris claims to have seen someone in a dark blue uniform near the abandoned house Friday night."
         }
     }
 }
@@ -110,6 +110,8 @@ characters = {
 visited_locations = []
 
 obtained_clues = []
+
+presented_evidence = []
 
 
 def game_action(action, data=None):
@@ -257,6 +259,146 @@ def game_action(action, data=None):
         return {
             "clue": clue,
             "new_clue": new_clue
+        }
+
+    elif action == "present_evidence":
+        character = data["character"]
+        location = data["location"]
+        evidence_location = data["evidence_location"]
+        evidence_source = data["evidence_source"]
+
+        has_evidence = any(
+            entry["location"] == evidence_location
+            and entry["source"] == evidence_source
+            for entry in obtained_clues
+        )
+
+        if not has_evidence:
+            return {"error": "You have not collected that evidence."}
+
+        evidence_key = (
+            location,
+            character,
+            evidence_location,
+            evidence_source
+        )
+
+        if evidence_key in presented_evidence:
+            return {
+                "response": "You already showed this to me.",
+                "new_reaction": False
+            }
+
+        if (
+            location == "Police Station"
+            and character == "Chief Barnes"
+            and evidence_location == "Police Station"
+            and evidence_source == "Reception Desk"
+        ):
+            response = [
+                "That's an official dispatch log.",
+                "I already explained where I was that night.",
+                "Just because I signed out a vehicle doesn't mean I left the station..."
+            ]
+
+        elif (
+            location == "Police Station"
+            and character == "Chief Barnes"
+            and evidence_location == "Library"
+            and evidence_source == "Old Book"
+        ):
+            response = [
+                "You found this note in the library?",
+                "I don't know anything about this.",
+                "As I said before, I was at the station Friday night, so I could not have met Elias at the abandoned house."
+            ]
+
+        elif (
+            location == "Police Station"
+            and character == "Chief Barnes"
+            and evidence_location == "Town Square"
+            and evidence_source == "Notice Board"
+        ):
+            response = [
+                "My company has every right to submit a property proposal.",
+                "The land near that house has been neglected for years.",
+                "I just plan to develop it."
+            ]
+
+        elif (
+            location == "Police Station"
+            and character == "Chief Barnes"
+            and evidence_location == "Abandoned House"
+            and evidence_source == "Broken Window"
+        ):
+            response = [
+                "That looks like the fabric of a police uniform.",
+                "And our uniforms do have silver buttons.",
+                "Every officer has the same uniform. What are you getting at?"
+            ]
+
+        elif (
+            location == "Library"
+            and character == "Margaret Ellis"
+            and evidence_location == "Library"
+            and evidence_source == "Old Book"
+        ):
+            response = [
+                "Let me take a look at that note.",
+                "I recognize the handwriting, and it is signed '-E'.",
+                "This note was written by Elias.",
+                "Looks like he was confronting someone at the abandoned house when he disappeared."
+            ]
+
+        elif (
+            location == "Library"
+            and character == "Margaret Ellis"
+            and evidence_location == "Town Square"
+            and evidence_source == "Notice Board"
+        ):
+            response = [
+                "Those properties? Chief Barnes asked me about their ownership records, actually.",
+                "He was interested in their original boundaries.",
+                "It is a bit odd, but I didn't really think much of it."
+            ]
+
+        elif (
+            location == "Town Square"
+            and character == "David Harris"
+            and evidence_location == "Abandoned House"
+            and evidence_source == "Broken Window"
+        ):
+            response = [
+                "Wait, you found that at the house?",
+                "I recognize that fabric, it looks like the police uniform.",
+                "They wear dark blue uniforms with silver buttons.",
+                "I can't tell whose it is, though..."
+            ]
+
+        elif (
+            location == "Town Square"
+            and character == "David Harris"
+            and evidence_location == "Town Square"
+            and evidence_source == "Bushes"
+        ):
+            response = [
+                "That cufflink was just lying around?",
+                "Come to think of it, something was flashing silver on that person's sleeve I saw.",
+                "That's how I noticed them in the first place.",
+                "I couldn't tell you whose it is, though..."
+            ]
+
+        else:
+            return {
+                "response": "Huh? What does that mean? (They don't seem to care about this evidence.)",
+                "new_reaction": False
+            }
+
+        presented_evidence.append(evidence_key)
+
+        return {
+            "response": response,
+            "new_reaction": True
         }
     
     else:
