@@ -55,6 +55,7 @@ let dialogueOnComplete = null;
 let notificationTimer = null;
 let currentCharacter = null;
 let currentLocation = null;
+let houseEntered = false;
 
 function showNotification(message) {
     gameNotification.textContent = message;
@@ -251,6 +252,7 @@ async function enterLocation(location) {
 
     currentLocation = result.name;
     currentCharacter = null;
+    houseEntered = result.house_entered
 
     showEvidenceButton();
 
@@ -286,14 +288,52 @@ async function enterHouse() {
     explorationScreen.classList.add("hidden");
     dialogueScreen.classList.remove("hidden");
 
-    startDialogue(result.dialogue, function() {
-        locationName.textContent = "Abandoned House - Interior";
-        locationDescription.textContent = "You step inside the abandoned house. Dust covers the furniture and the room is dim. You and David begin to search for Elias.";
+    startDialogue(result.dialogue, async function() {
+        locationName.textContent = result.name;
+        locationDescription.textContent = result.description;
         
         objectList.innerHTML = "";
         characterList.innerHTML = "";
 
-        inspectionResult.classList.remove("hidden");
+        currentLocation = "House Interior";
+        currentCharacter = null;
+
+        inspectionResult.classList.add("hidden");
+
+        result.objects.forEach(function(object) {
+            const button = document.createElement("button");
+
+            button.textContent = object;
+
+            button.addEventListener("click", function() {
+                inspectObject("House Interior", object);
+            });
+
+            objectList.appendChild(button);
+        });
+
+        const characterResponse = await fetch("/get_characters", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({location: "House Interior"})
+        });
+
+        const characterResult = await characterResponse.json();
+
+        characterResult.characters.forEach(function(character) {
+            const button = document.createElement("button");
+
+            button.textContent = "Talk to " + character;
+
+            button.addEventListener("click", function() {
+                talkToCharacter("House Interior", character);
+            });
+
+            characterList.appendChild(button);
+        });
+
+        showEvidenceButton();
+
         explorationScreen.classList.remove("hidden");
 
         showNotification("Search for Elias!")
@@ -375,6 +415,10 @@ function showEvidenceButton() {
     characterList.querySelectorAll(".present-evidence-button, .prove-it-button").forEach(function(button) {
         button.remove();
     });
+
+    if (currentLocation === "Town Square" && houseEntered) {
+        return;
+    }
 
     const presentButton = document.createElement("button");
 
@@ -634,7 +678,8 @@ async function presentEvidence(clue) {
     const characterLocations = {
         "Police Station": "Chief Barnes",
         "Library": "Margaret Ellis",
-        "Town Square": "David Harris"
+        "Town Square": "David Harris",
+        "House Interior": "David Harris"
     };
 
     const character = characterLocations[currentLocation];
@@ -661,7 +706,7 @@ async function presentEvidence(clue) {
         alert(result.error);
         return;
     }
-    
+
     evidencePresentation.classList.add("hidden");
 
     objectList.classList.remove("hidden");
@@ -679,6 +724,20 @@ async function presentEvidence(clue) {
 
         if (result.unlocked_clue) {
             showNotification("You recorded some evidence in your notebook!");
+        }
+
+        if (result.basement_unlocked) {
+            const basementButton = document.createElement("button");
+
+            basementButton.textContent = "Enter Basement";
+
+            basementButton.addEventListener("click", function() {
+                inspectObject("House Interior", "Basement");
+            });
+
+            objectList.appendChild(basementButton);
+
+            showNotification("You discovered the basement entrance!");
         }
     });
 

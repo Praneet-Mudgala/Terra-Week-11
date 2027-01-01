@@ -65,6 +65,27 @@ locations = {
                 }
             },
             "visited": False
+        },
+
+        "House Interior": {
+            "description": "You stand in the abandoned house. The furniture is old and dusty. David is nearby looking for Elias.",
+            "objects": {
+                "Living Room": {
+                    "description": "An old living room. The furniture is rotting and a few belongings are scattered.",
+                    "clue": "The floor is dusty, but you can make out footprints leading towards a hallway. Someone was in this house recently.",
+                    "notebook_clue": "There are footprints into a hallway, showing that someone was in the house recently and may still be there."
+                },
+                "Old Floorboard": {
+                    "description": "The floorboards are creaking and rotten. You see one near the back wall that looks slightly raised",
+                    "clue": "You kneel down and examine the loose floorboard. You pull it up a bit more and feel a faint draft of air as you stare into the darkness below. There appears to be an empty space beneath the floor here, but you are unsure on how you could enter.",
+                    "notebook_clue": "There is a loose floorboard near the back wall that reveals a hollow space under the house. You are unsure where the entrance is, though."
+                },
+                "Basement": {
+                    "description": "A section of the living room floor has been exposed. The couch had been hiding the basement entrance.",
+                    "clue": None
+                }
+            },
+            "visited": False
         }
     }
 
@@ -118,6 +139,8 @@ david_convinced = False
 
 house_entered = False
 
+basement_unlocked = False
+
 required_evidence = [
     ("Police Station", "Reception Desk"),
     ("Library", "Old Book"),
@@ -162,7 +185,7 @@ evidence_reactions = {
 }
 
 def game_action(action, data=None):
-    global david_convinced, house_entered, obtained_clues
+    global david_convinced, house_entered, obtained_clues, basement_unlocked
     if data is None:
         data = {}
 
@@ -187,7 +210,12 @@ def game_action(action, data=None):
         return {"dialogue": dialogue}
 
     elif action == "get_locations":
-        return {"locations": list(locations.keys())}
+        available_locations = [
+            location for location in locations
+            if location != "House Interior"
+        ]
+
+        return {"locations": available_locations}
 
     elif action == "enter_location":
         location_name = data["location"]
@@ -195,13 +223,17 @@ def game_action(action, data=None):
         if location_name not in locations:
             return {"error": "Location not found."}
 
+        if location_name == "House Interior":
+            return {"error": "You must enter through the abandoned house."}
+
         location_data = locations[location_name]
 
         return {
             "name": location_name,
             "description": location_data["description"],
             "objects": list(location_data["objects"].keys()),
-            "can_enter_house": location_name == "Abandoned House" and david_convinced
+            "can_enter_house": location_name == "Abandoned House" and david_convinced,
+            "house_entered": house_entered
         }
 
     elif action == "enter_house":
@@ -226,9 +258,18 @@ def game_action(action, data=None):
                 "Let's find Elias. He must be around here somewhere..."
             ]
 
+        interior_objects = [
+            object_name
+            for object_name in locations["House Interior"]["objects"]
+            if object_name != "Basement" or basement_unlocked
+        ]
+
         return {
             "entered": True,
-            "dialogue": dialogue
+            "dialogue": dialogue,
+            "name": "House Interior",
+            "description": locations["House Interior"]["description"],
+            "objects": interior_objects
         }
 
     elif action == "inspect_object":
@@ -240,6 +281,16 @@ def game_action(action, data=None):
 
         if object_name not in locations[location_name]["objects"]:
             return {"error": "Object not found."}
+
+        if location_name == "House Interior" and not house_entered:
+            return {"error": "You must enter the house first."}
+
+        if (
+            location_name == "House Interior"
+            and object_name == "Basement"
+            and not basement_unlocked
+        ):
+            return {"error": "You have not discovered the basement entrance yet."}
 
         object_data = locations[location_name]["objects"][object_name]
 
@@ -284,6 +335,12 @@ def game_action(action, data=None):
     elif action == "get_characters":
         location_name = data["location"]
 
+        if location_name == "Town Square" and house_entered:
+            return {"characters": []}
+
+        if location_name == "House Interior" and house_entered:
+            return {"characters": ["David Harris"]}
+
         if location_name not in characters:
             return {"characters": []}
 
@@ -293,13 +350,20 @@ def game_action(action, data=None):
         location_name = data["location"]
         character_name = data["character"]
 
-        if location_name not in characters:
-            return {"error": "No characters found here."}
+        if location_name == "House Interior" and house_entered:
+            if character_name != "David Harris":
+                return {"error": "Character not found."}
 
-        if character_name not in characters[location_name]:
-            return {"error": "Character not found."}
+            character_data = characters["Town Square"]["David Harris"]
 
-        character_data = characters[location_name][character_name]
+        else:
+            if location_name not in characters:
+                return {"error": "No characters found here."}
+
+            if character_name not in characters[location_name]:
+                return {"error": "Character not found."}
+
+            character_data = characters[location_name][character_name]
 
         return {
             "name": character_name,
@@ -312,30 +376,37 @@ def game_action(action, data=None):
         location_name = data["location"]
         character_name = data["character"]
 
-        if location_name not in characters:
-            return {"error": "Location not found."}
+        if location_name == "House Interior" and house_entered:
+            if character_name != "David Harris":
+                return {"error": "Character not found."}
 
-        if character_name not in characters[location_name]:
-            return {"error": "Character not found."}
+            character_data = characters["Town Square"]["David Harris"]
 
-        clue = characters[location_name][character_name]["clue"]
+        else:
+            if location_name not in characters:
+                return {"error": "Location not found."}
 
-        new_clue = not any(
-            entry["clue"] == clue and entry["location"] == location_name
-            for entry in obtained_clues
-        )
+            if character_name not in characters[location_name]:
+                return {"error": "Character not found."}
 
-        if new_clue:
-            obtained_clues.append({
-                "location": location_name,
-                "source": character_name,
-                "clue": clue
-            })
+            clue = characters[location_name][character_name]["clue"]
 
-        return {
-            "clue": clue,
-            "new_clue": new_clue
-        }
+            new_clue = not any(
+                entry["clue"] == clue and entry["location"] == location_name
+                for entry in obtained_clues
+            )
+
+            if new_clue:
+                obtained_clues.append({
+                    "location": location_name,
+                    "source": character_name,
+                    "clue": clue
+                })
+
+            return {
+                "clue": clue,
+                "new_clue": new_clue
+            }
 
     elif action == "present_evidence":
         character = data["character"]
@@ -504,6 +575,24 @@ def game_action(action, data=None):
                 "clue": "Margaret recalls that Barnes asked her about the original boundaries of the properties his company proposed to acquire. He seemed very interested in the land and the property records."
             }
 
+        elif (
+            location == "Library"
+            and character == "Margaret Ellis"
+            and evidence_location == "House Interior"
+            and evidence_source == "Old Floorboard"
+        ):
+            response = [
+                "An empty space beneath the floor?",
+                "I do believe the house has a basement.",
+                "I can give you the schematics of the house, it might help you find the entrance."
+            ]
+
+            additional_clue = {
+                "location": "Library",
+                "source": "House Schematic",
+                "clue": "Margaret gave you the schematic of the abandoned house. It shows that the entrance is in the living room, but you can't seem to find it anywhere."
+            }
+
         # David Harris Interactions
 
         elif (
@@ -546,6 +635,43 @@ def game_action(action, data=None):
                 "That must have been what was flashing on their sleeve!",
             ]
 
+        elif (
+            location == "House Interior"
+            and character == "David Harris"
+            and evidence_location == "House Interior"
+            and evidence_source == "Old Floorboard"
+        ):
+            response = [
+                "There must be a basement in this house...",
+                "But I haven't seen an entrance anywhere.",
+                "If only we had the schematic of this house..."
+            ]
+
+        elif (
+            location == "House Interior"
+            and character == "David Harris"
+            and evidence_location == "Library"
+            and evidence_source == "House Schematic"
+        ):
+            if not house_entered:
+                return {"error": "You must enter the house first."}
+
+            response = [
+                "A schematic of the house? I'll take a look.",
+                "It says that the basement entrance is in this room, but I don't see it.",
+                "Wait, look at that couch...",
+                "Someone must have dragged it over the entrance!",
+                "Come on, let's move it!"
+            ]
+
+            additional_clue = {
+                "location": "House Interior",
+                "source": "David's Schematic Analysis",
+                "clue": "David figured out that the couch had been dragged over the basement entrance, and now it's been revealed!"
+            }
+
+            basement_unlocked = True
+
         else:
             return {
                 "response": "Huh? What does that mean? (They don't seem to care about this evidence.)",
@@ -567,7 +693,8 @@ def game_action(action, data=None):
         return {
             "response": response,
             "new_reaction": True,
-            "unlocked_clue": additional_clue
+            "unlocked_clue": additional_clue,
+            "basement_unlocked": basement_unlocked
         }
 
     elif action == "prove_it":
