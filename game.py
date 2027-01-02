@@ -821,7 +821,7 @@ def game_action(action, data=None):
             {"speaker": "Narrator", "text": "(The officers cuff Barnes and lead him away as he keeps yelling.)"},
             {"speaker": "Records Clerk Elias Ward", "text": "Thank you both. I didn't think I'd make it out of that basement..."},
             {"speaker": "Records Clerk Elias Ward", "text": "And now we've brought Barnes to justice."},
-            {"speaker": "Groundskeeper David Harris", "text": "I'm glad we got there in time."},
+            {"speaker": "Groundskeeper David Harris", "text": "I'm just glad we got there in time."},
             {"speaker": "Detective", "text": "This case is finally over. We can rest now."}
         ]
 
