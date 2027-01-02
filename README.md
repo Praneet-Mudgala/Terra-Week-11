@@ -1,8 +1,9 @@
-Still writing
-
+ADD IMAGE THEN DONE
 # Who Did It?
 ## A browser mystery game made by Praneet Mudgala for Terra Week 11
 ## Made with Python, HTML, CSS, JavaScript, JSON, and Flask in VSCode
+
+Play in your browser!: https://who-did-it-tn33.onrender.com/
 
 Investigate a missing-person case in a small town and uncover the truth behind Elias Ward's disappearance. You can travel
 between several locations, inspect objects and talk to characters to gain clues, and even present evidence to characters
@@ -34,4 +35,15 @@ The town librarian who holds information and documents.
 David Harris:
 The town groundskeeper. He can help you investigate as long as you provide enough evidence.
 
-## How to Play
+## Source Code
+In order to view the source code, just click any of the files and view it without downloading anything.
+In order to edit the project:
+1. Clone or download this repository.
+2. Open the project in VSCode.
+
+In order to run the game locally:
+1. Make sure you have Python installed.
+2. Open the project folder in your terminal.
+3. Run this command: " py -m pip install -r requirements.txt ".
+4. Run this command: " py app.py ".
+5. Open the link it gives you in your browser.
