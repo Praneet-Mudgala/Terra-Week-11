@@ -292,6 +292,8 @@ async function enterLocation(location) {
     locationName.textContent = result.name;
     locationDescription.textContent = result.description;
 
+    setLocationBackground(result.name);
+
     objectList.innerHTML = "";
 
     result.objects.forEach(function(object) {
@@ -828,6 +830,8 @@ async function presentEvidence(clue) {
     
     startDialogue(responseLines, function() {
         explorationScreen.classList.remove("hidden");
+
+        setLocationBackground(currentLocation);
 
         if (result.unlocked_clue) {
             showNotification("You recorded some evidence in your notebook!");
