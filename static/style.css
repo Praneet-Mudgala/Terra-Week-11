@@ -3,14 +3,20 @@ body {
     color: #e6e7eb;
     font-family: 'Courier New', monospace;
     font-weight: 700;
-    margin: 0
+    margin: 0;
+
+    background-image: url("/static/backgrounds/title-bg.png");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
 }
 
 .game-container {
     width: 90%;
     max-width: 700px;
     margin: 120px auto;
-    text-align: center
+    text-align: center;
 }
 
 h1 {
@@ -122,7 +128,7 @@ form {
     background-color: #353644;
     border: 2px solid #6d6e87;
     padding: 25px;
-    margin-top: 20px
+    margin-top: 20px;
 }
 
 #evidence-list {
@@ -238,4 +244,82 @@ form {
 #prove-it-evidence-list label.selected-evidence {
     border-color: #f3de97;
     background-color: #41404a;
+}
+
+.evidence-entry {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 2px solid #6d6e87;
+    padding: 12px 5px;
+    line-height: 1.6;
+}
+
+.evidence-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+#prove-it-evidence-list .evidence-icon {
+    width: 48px;
+    height: 48px;
+}
+
+body[data-background="title"] {
+    background-image: url("/static/backgrounds/title-bg.png");
+}
+
+body[data-background="detective-info"] {
+    background-image: url("/static/backgrounds/detective-info-bg.png");
+}
+
+body[data-background="intro"] {
+    background-image: url("/static/backgrounds/intro-bg.png");
+}
+
+body[data-background="dialogue"] {
+    background-image: url("/static/backgrounds/dialogue-bg.png");
+}
+
+body[data-background="exploration"] {
+    background-image: url("/static/backgrounds/exploration-bg.png");
+}
+
+body[data-background="police-station"] {
+    background-image: url("/static/backgrounds/police-station-bg.png");
+}
+
+body[data-background="library"] {
+    background-image: url("/static/backgrounds/library-bg.png");
+}
+
+body[data-background="town-square"] {
+    background-image: url("/static/backgrounds/town-square-bg.png");
+}
+
+body[data-background="abandoned-house"] {
+    background-image: url("/static/backgrounds/abandoned-house-bg.png");
+}
+
+body[data-background="house-interior"] {
+    background-image: url("/static/backgrounds/house-interior-bg.png");
+}
+
+body[data-background="notebook"] {
+    background-image: url("/static/backgrounds/notebook-bg.png");
+}
+
+body[data-background="prove-it"] {
+    background-image: url("/static/backgrounds/prove-it-bg.png");
+}
+
+body[data-background="basement"] {
+    background-image: url("/static/backgrounds/basement-bg.png");
+}
+
+body[data-background="end"] {
+    background-image: url("/static/backgrounds/end-bg.png");
 }

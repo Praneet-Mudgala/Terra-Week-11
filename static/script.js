@@ -1,5 +1,35 @@
 // 12/31/26 8:06 am There's a big copy paste in here but it's all code that I already wrote that was deleted when I opened this for some
 // reason, but I managed to find it and paste it back here.
+
+const evidenceIcons = {
+    "Police Station|Case Files": "case-files.png",
+    "Police Station|Reception Desk": "reception-desk.png",
+    "Police Station|Chief Barnes": "chief-barnes.png",
+    "Police Station|Barnes's Registry Admission": "barnes-registry-admission.png",
+    "Police Station|Barnes's Reaction to Old Book Note": "barnes-old-book-reaction.png",
+    "Police Station|Barnes's Cufflink Admission": "barnes-cufflink-admission.png",
+
+    "Library|Old Book": "old-book.png",
+    "Library|Front Desk": "library-front-desk.png",
+    "Library|Margaret Ellis": "margaret-ellis.png",
+    "Library|Margaret's Old Book Testimony": "margaret-old-book-testimony.png",
+    "Library|Margaret's Property Testimony": "margaret-property-testimony.png",
+    "Library|House Schematic": "house-schematic.png",
+
+    "Town Square|Notice Board": "notice-board.png",
+    "Town Square|Bushes": "silver-cufflink.png",
+    "Town Square|David Harris": "david-harris.png",
+    "Town Square|David's Front Door Testimony": "david-front-door-testimony.png",
+
+    "Abandoned House|Front Door": "front-door.png",
+    "Abandoned House|Broken Window": "broken-window.png",
+
+    "House Interior|Living Room": "living-room-footprints.png",
+    "House Interior|Old Floorboard": "old-floorboard.png",
+    "House Interior|David Harris": "david-harris-house-interior.png",
+    "House Interior|David's Schematic Analysis": "david-schematic-analysis.png"
+}
+
 const titleScreen = document.getElementById("title-screen");
 const characterScreen = document.getElementById("character-screen");
 const dialogueScreen = document.getElementById("dialogue-screen");
@@ -60,6 +90,29 @@ let currentCharacter = null;
 let currentLocation = null;
 let houseEntered = false;
 
+function getEvidenceIcon(clue) {
+    const key = clue.location + "|" + clue.source;
+    const filename = evidenceIcons[key] || "default-evidence.png";
+
+    return "/static/evidence/" + filename;
+}
+
+function setBackground(background) {
+    document.body.dataset.background = background;
+}
+
+function setLocationBackground(location) {
+    const backgrounds = {
+        "Police Station": "police-station",
+        "Library": "library",
+        "Town Square": "town-square",
+        "Abandoned House": "abandoned-house",
+        "House Interior": "house-interior"
+    };
+
+    setBackground(backgrounds[location] || "exploration");
+}
+
 function showNotification(message) {
     gameNotification.textContent = message;
     gameNotification.classList.remove("hidden");
@@ -74,6 +127,8 @@ function showNotification(message) {
 beginButton.addEventListener("click", function() {
     titleScreen.classList.add("hidden");
     characterScreen.classList.remove("hidden");
+
+    setBackground("detective-info");
 });
 
 playerForm.addEventListener("submit", async function(event) {
@@ -101,13 +156,15 @@ playerForm.addEventListener("submit", async function(event) {
     characterScreen.classList.add("hidden");
     dialogueScreen.classList.remove("hidden");
 
-    startDialogue(result.dialogue)
+    startDialogue(result.dialogue, loadLocations, "intro");
 })
 
-function startDialogue(lines, onComplete = loadLocations) {
+function startDialogue(lines, onComplete = loadLocations, background = "dialogue") {
     dialogueLines = lines;
     currentLine = 0;
     dialogueOnComplete = onComplete;
+
+    setBackground(background)
 
     continueButton.style.display = "block";
     showDialogue();
@@ -188,6 +245,8 @@ async function loadLocations() {
 
     locationScreen.classList.remove("hidden");
     explorationScreen.classList.add("hidden");
+
+    setBackground("exploration");
 
     result.locations.forEach(function(location) {
         const button = document.createElement("button");
@@ -317,6 +376,8 @@ async function enterHouse() {
         currentLocation = "House Interior";
         currentCharacter = null;
 
+        setLocationBackground(currentLocation);
+
         inspectionResult.classList.add("hidden");
 
         result.objects.forEach(function(object) {
@@ -404,6 +465,7 @@ async function talkToCharacter(location, character) {
 
         explorationScreen.classList.remove("hidden");
 
+        setLocationBackground(currentLocation);
     });
 }
 
@@ -533,8 +595,10 @@ closeNotebookButton.addEventListener("click", function() {
     
     if (previousScreen === "exploration") {
         explorationScreen.classList.remove("hidden");
+        setLocationBackground(currentLocation);
     } else {
         locationScreen.classList.remove("hidden");
+        setBackground("exploration");
     }
 })
 
@@ -557,9 +621,19 @@ async function openNotebook() {
         evidenceList.textContent = "You have not discovered any clues yet.";
     } else {
         result.clues.forEach(function(clue, index) {
-            const evidence = document.createElement("p");
+            const evidence = document.createElement("div");
+            evidence.classList.add("evidence-entry");
 
-            evidence.textContent = (index + 1) + ". " + clue.location + " - " + clue.source + ": " + clue.clue;
+            const icon = document.createElement("img");
+            icon.classList.add("evidence-icon");
+            icon.src = getEvidenceIcon(clue);
+            icon.alt = clue.source + " evidence icon"
+
+            const description = document.createElement("span");
+            description.textContent = (index + 1) + ". " + clue.location + " - " + clue.source + ": " + clue.clue;
+
+            evidence.appendChild(icon);
+            evidence.appendChild(description)
 
             evidenceList.appendChild(evidence);
         });
@@ -568,6 +642,8 @@ async function openNotebook() {
     locationScreen.classList.add("hidden");
     explorationScreen.classList.add("hidden");
     notebookScreen.classList.remove("hidden");
+
+    setBackground("notebook");
 }
 
 async function openEvidencePresentation() {
@@ -631,11 +707,17 @@ async function openProveIt() {
                 label.classList.toggle("selected-evidence", checkbox.checked);
             });
 
+            const icon = document.createElement("img");
+            icon.classList.add("evidence-icon");
+            icon.src = getEvidenceIcon(clue);
+            icon.alt = clue.source + " evidence icon";
+
             const description = document.createElement("span");
 
             description.textContent = (index + 1) + ". " + clue.location + " - " + clue.source + ": " + clue.clue;
 
             label.appendChild(checkbox);
+            label.appendChild(icon);
             label.appendChild(description);
 
             proveItEvidenceList.appendChild(label);
@@ -644,6 +726,8 @@ async function openProveIt() {
 
     explorationScreen.classList.add("hidden");
     proveItScreen.classList.remove("hidden");
+
+    setBackground("prove-it");
 }
 
 proveItSubmitButton.addEventListener("click", async function() {
@@ -675,6 +759,8 @@ proveItSubmitButton.addEventListener("click", async function() {
     startDialogue(result.responses, function() {
         explorationScreen.classList.remove("hidden");
 
+        setLocationBackground(currentLocation);
+
         if (result.convinced) {
             const proveButton = characterList.querySelector(".prove-it-button");
 
@@ -691,6 +777,8 @@ proveItSubmitButton.addEventListener("click", async function() {
 proveItCancelButton.addEventListener("click", function() {
     proveItScreen.classList.add("hidden");
     explorationScreen.classList.remove("hidden");
+
+    setLocationBackground(currentLocation);
 })
 
 async function presentEvidence(clue) {
@@ -765,7 +853,7 @@ async function presentEvidence(clue) {
                     explorationScreen.classList.add("hidden");
                     dialogueScreen.classList.remove("hidden");
 
-                    startDialogue(result.dialogue, showEndScreen);
+                    startDialogue(result.dialogue, showEndScreen, "basement");
                 });
 
             objectList.appendChild(basementButton);
@@ -799,4 +887,8 @@ function showEndScreen() {
     proveItScreen.classList.add("hidden");
 
     endScreen.classList.remove("hidden");
+
+    setBackground("end");
 }
+
+setBackground("title");
